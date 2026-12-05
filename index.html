@@ -115,6 +115,7 @@
       line-height: 1.5;
       white-space: pre-line;
       word-wrap: break-word;
+      flex-shrink: 0;
     }
 
     .msg.bot {
@@ -218,16 +219,15 @@
       <div class="msg bot">¡Hola! Soy el asistente del Ingeniero Elvis. Trabajamos en Caracas y también por asesoría remota. ¿En qué te puedo ayudar hoy?</div>
     </div>
 
-    <form class="chat-input-area" id="chatForm" onsubmit="handleSubmit(event)">
+    <div class="chat-input-area" id="chatForm">
       <input
         type="text"
         id="userInput"
         placeholder="Escribe tu consulta o servicio de interés"
         autocomplete="off"
-        required
       />
-      <button class="send-btn" type="submit" id="sendBtn">Enviar</button>
-    </form>
+      <button class="send-btn" type="button" id="sendBtn">Enviar</button>
+    </div>
 
     <div class="chat-footer">
       <span>Para confirmar un servicio o consultar costos directamente</span>
@@ -258,13 +258,22 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
     const userInput = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
 
+    function scrollToLatest(el) {
+      if (el && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "auto", block: "end" });
+      }
+      if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }
+
     function appendMessage(text, sender) {
       if (!chatMessages) return null;
       const div = document.createElement("div");
-      div.className = `msg ${sender}`;
+      div.className = "msg " + sender;
       div.textContent = text;
       chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      scrollToLatest(div);
       return div;
     }
 
@@ -484,6 +493,7 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
     }
 
     async function askAssistant(messageText) {
+      if (!messageText) return;
       appendMessage(messageText, "user");
       const thinkingEl = appendMessage("Pensando...", "bot");
       if (sendBtn) sendBtn.disabled = true;
@@ -530,6 +540,7 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
 
       if (thinkingEl) {
         thinkingEl.textContent = finalReply;
+        scrollToLatest(thinkingEl);
       } else {
         appendMessage(finalReply, "bot");
       }
@@ -538,16 +549,27 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
       history.push({ role: "model", text: finalReply });
 
       if (sendBtn) sendBtn.disabled = false;
-      if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function handleSubmit(event) {
-      if (event) event.preventDefault();
+    function submitCurrentInput() {
       if (!userInput) return;
       const text = userInput.value.trim();
       if (!text) return;
       userInput.value = "";
       askAssistant(text);
+    }
+
+    if (sendBtn) {
+      sendBtn.addEventListener("click", submitCurrentInput);
+    }
+
+    if (userInput) {
+      userInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCurrentInput();
+        }
+      });
     }
 
     function sendQuick(text) {
