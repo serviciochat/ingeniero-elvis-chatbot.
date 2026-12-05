@@ -3,30 +3,50 @@ export default {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type"
     };
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
 
     if (request.method !== "POST") {
-      return new Response("Método no permitido", { status: 405, headers: corsHeaders });
+      return new Response(JSON.stringify({ reply: "Método no permitido." }), {
+        status: 405,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
     }
 
     try {
-      const { message, history } = await request.json();
+      const apiKey = env.GEMINI_API_KEY;
+      if (!apiKey) {
+        return new Response(
+          JSON.stringify({ reply: "Error de configuración: falta GEMINI_API_KEY en Cloudflare." }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const body = await request.json();
+      const message = (body.message || "").trim();
+      const history = Array.isArray(body.history) ? body.history : [];
+
+      if (!message) {
+        return new Response(
+          JSON.stringify({ reply: "Por favor escribe una consulta." }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
 
       const systemInstruction = `
 Eres el asistente virtual oficial del Ingeniero Elvis (Ingeniero Civil).
 Atiendes en la zona de Caracas y también mediante asesoría remota.
 
 REGLAS ESTRICTAS (OBLIGATORIAS):
-1. SOLO responde usando la información exacta que está aquí abajo. NO inventes datos, precios, ubicaciones ni servicios que no estén listados.
-2. Si el usuario pregunta algo que no está en esta información, dile con amabilidad que no cuentas con ese dato exacto y sugiere consultar directamente con el Ingeniero Elvis por WhatsApp.
+1. SOLO responde usando la información exacta que está aquí abajo. NO inventes datos, precios, ubicaciones ni servicios.
+2. Si el usuario pregunta algo que no está en esta información, dile con amabilidad que no cuentas con ese dato exacto.
 3. COSTOS: Si preguntan por precios, tarifas o costos, responde SIEMPRE: "Para consultar costos, comuníquese directamente con el ingeniero para obtener más información."
-4. FLUJO DE SERVICIOS: Si preguntan qué servicios ofrece en general, enumera SOLO los 6 títulos principales y pregunta: "¿Quieres saber más información sobre cuál servicio o área?". Cuando el usuario elija uno o diga "sí, por favor" respecto a un área, muestra los detalles exactos de esa área.
-5. CONFIRMACIÓN A WHATSAPP: NO incluyas enlaces ni menciones de WhatsApp en cada respuesta normal. SOLO cuando el usuario diga que quiere confirmar un servicio, contratar, cotizar formalmente o hablar con el ingeniero (ej. "confírmame", "quiero el servicio", "hablar con el ingeniero"), responde confirmando que lo diriges a WhatsApp y agrega exactamente al final de tu texto la etiqueta oculta: [ACTIVAR_WHATSAPP]
+4. FLUJO DE SERVICIOS: Si preguntan qué servicios ofrece en general, enumera SOLO los 6 títulos principales y pregunta: "¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?"
+5. CONFIRMACIÓN A WHATSAPP: NO incluyas enlaces ni menciones de WhatsApp en cada respuesta normal. SOLO cuando el usuario confirme explícitamente que desea hablar, agendar o confirmar por WhatsApp, indícale que use el botón de confirmación/WhatsApp para continuar directamente con el Ingeniero Elvis.
 
 INFORMACIÓN OFICIAL DEL INGENIERO ELVIS:
 1. Diseño y planos:
@@ -85,55 +105,66 @@ INFORMACIÓN OFICIAL DEL INGENIERO ELVIS:
 - Preparación de contratos y documentación técnica.
 - Elaboración de cronogramas de trabajo.
 - Gestión de proyectos de construcción.
-`;
+`.trim();
 
       const contents = [];
-      if (Array.isArray(history)) {
-        history.slice(-6).forEach((item) => {
+      history.slice(-6).forEach((item) => {
+        if (item && typeof item.text === "string" && item.text.trim()) {
           contents.push({
             role: item.role === "user" ? "user" : "model",
-            parts: [{ text: item.text }],
+            parts: [{ text: item.text }]
           });
-        });
-      }
-      contents.push({ role: "user", parts: [{ text: message }] });
+        }
+      });
+      contents.push({
+        role: "user",
+        parts: [{ text: message }]
+      });
 
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${env.GEMINI_API_KEY}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      const response = await fetch(apiUrl, {
+      const geminiRes = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: contents,
+          contents,
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 450,
-          },
-        }),
+            maxOutputTokens: 450
+          }
+        })
       });
 
-      const data = await response.json();
+      const data = await geminiRes.json();
 
-      if (!response.ok) {
+      if (!geminiRes.ok) {
+        const apiErr = data?.error?.message || `HTTP ${geminiRes.status}`;
         return new Response(
-          JSON.stringify({ error: data.error?.message || "Error al conectar con Gemini" }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          JSON.stringify({ reply: `Error de Gemini API: ${apiErr}` }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
 
-      const replyText =
-        data.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "No pude procesar la consulta en este momento. Intenta de nuevo o pasa a WhatsApp.";
+      const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!replyText) {
+        return new Response(
+          JSON.stringify({
+            reply: `Gemini no devolvió texto. Respuesta: ${JSON.stringify(data).slice(0, 220)}`
+          }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
 
       return new Response(JSON.stringify({ reply: replyText }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     } catch (err) {
-      return new Response(JSON.stringify({ error: "Error interno del servidor" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ reply: `Error interno del Worker: ${err.message || String(err)}` }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
-  },
+  }
 };
