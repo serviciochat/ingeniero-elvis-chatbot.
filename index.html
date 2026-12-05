@@ -108,11 +108,11 @@
     }
 
     .msg {
-      max-width: 85%;
-      padding: 10px 13px;
+      max-width: 86%;
+      padding: 11px 14px;
       border-radius: 14px;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
       white-space: pre-line;
       word-wrap: break-word;
     }
@@ -134,13 +134,13 @@
 
     .msg a {
       display: inline-block;
-      margin-top: 8px;
+      margin-top: 10px;
       background: #16a34a;
       color: #ffffff;
       text-decoration: none;
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 8px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
     }
 
@@ -251,83 +251,88 @@
     const WORKER_URL = "https://ingeniero-elvis-chatbot.norbidatasolucion.workers.dev";
     const WHATSAPP_URL = "https://wa.me/201096137972";
 
-    const SERVICIOS = {
-      1: {
-        titulo: "1. Diseño y planos",
-        items: [
-          "Elaboración de planos en AutoCAD",
-          "Planos arquitectónicos",
-          "Planos de distribución de espacios",
-          "Planos estructurales",
-          "Planos eléctricos y sanitarios, según su especialización",
-          "Modificación y actualización de planos existentes",
-          "Diseño de fachadas"
-        ]
+    const SPECIFIC_SERVICES = [
+      {
+        keys: ["autocad", "cad"],
+        reply: "Sí, elaboramos planos en AutoCAD. Si quieres más información o aclarar dudas, dale al botón de WhatsApp y habla directamente con el ingeniero.",
+        wa: true
       },
-      2: {
-        titulo: "2. Remodelaciones y renovaciones",
-        items: [
-          "Remodelación de casas y apartamentos",
-          "Remodelación de cocinas y baños",
-          "Remodelación de tiendas y locales comerciales",
-          "Renovación de oficinas y empresas",
-          "Ampliación de viviendas",
-          "Modificación de habitaciones y distribución de espacios",
-          "Renovación de fachadas",
-          "Diseño y renovación de interiores",
-          "Demolición y reconstrucción de espacios, con evaluación técnica previa",
-          "Modernización de edificios"
-        ]
+      {
+        keys: ["inspeccion de casa", "inspeccion de viviendas", "inspeccion de edificios", "detectar falla", "problemas estructurales", "evaluacion del estado", "inspeccion"],
+        reply: "Sí, se hace inspección de viviendas/edificios y detección de fallas o problemas estructurales. Si quieres más información o aclarar dudas, dale al botón de WhatsApp y el ingeniero te atiende.",
+        wa: true
       },
-      3: {
-        titulo: "3. Construcción y supervisión",
-        items: [
-          "Supervisión de obras",
-          "Administración y control de obras",
-          "Dirección de proyectos de construcción",
-          "Control de calidad de materiales",
-          "Seguimiento del avance de construcción",
-          "Coordinación de trabajadores y contratistas",
-          "Inspecciones técnicas"
-        ]
+      {
+        keys: ["plano arquitectonico", "planos arquitectonicos", "arquitectonico"],
+        reply: "Sí, realizamos planos arquitectónicos. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
       },
-      4: {
-        titulo: "4. Presupuestos y gestión económica",
-        items: [
-          "Elaboración de presupuestos de construcción",
-          "Presupuestos de remodelaciones",
-          "Cálculo de cantidades de materiales",
-          "Cálculo de costos de mano de obra",
-          "Comparación de ofertas de contratistas",
-          "Control de gastos de construcción",
-          "Análisis de costos de proyectos"
-        ]
+      {
+        keys: ["distribucion de espacios", "distribucion"],
+        reply: "Sí, elaboramos planos de distribución de espacios y modificación de habitaciones. Si quieres más información, dale al botón de WhatsApp y el ingeniero te aclara dudas.",
+        wa: true
       },
-      5: {
-        titulo: "5. Servicios técnicos y asesoramiento",
-        items: [
-          "Informes técnicos",
-          "Inspección de viviendas y edificios",
-          "Evaluación del estado de construcciones",
-          "Detección de problemas estructurales",
-          "Asesoramiento antes de comprar una propiedad",
-          "Asesoramiento para remodelaciones",
-          "Estudios de factibilidad",
-          "Asesoramiento en permisos de construcción y documentación"
-        ]
+      {
+        keys: ["plano estructural", "planos estructurales", "estructural"],
+        reply: "Sí, hacemos planos estructurales. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
       },
-      6: {
-        titulo: "6. Gestiones y administración",
-        items: [
-          "Gestión de documentación de proyectos",
-          "Tramitación de permisos, cuando esté autorizado",
-          "Coordinación con arquitectos y contratistas",
-          "Preparación de contratos y documentación técnica",
-          "Elaboración de cronogramas de trabajo",
-          "Gestión de proyectos de construcción"
-        ]
+      {
+        keys: ["electrico", "electricos", "sanitario", "sanitarios"],
+        reply: "Sí, elaboramos planos eléctricos y sanitarios, según su especialización. Si quieres más información, dale al botón de WhatsApp para consultar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["modificar plano", "modificacion de planos", "actualizar planos", "planos existentes"],
+        reply: "Sí, realizamos modificación y actualización de planos existentes. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["fachada", "fachadas"],
+        reply: "Sí, hacemos diseño y renovación de fachadas. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["remodelacion", "remodelaciones", "renovar", "renovaciones", "cocina", "cocinas", "bano", "banos", "local comercial", "oficina", "oficinas", "ampliacion", "interiores"],
+        reply: "Sí, realizamos remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales, oficinas, ampliaciones e interiores). Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["demolicion", "demoler", "reconstruccion"],
+        reply: "Sí, hacemos demolición y reconstrucción de espacios con evaluación técnica previa. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["supervision de obra", "supervision de obras", "supervisar", "control de obra", "direccion de proyectos", "avance de construccion", "contratistas"],
+        reply: "Sí, ofrecemos supervisión, administración, control y dirección de obras y proyectos de construcción. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["presupuesto", "presupuestos", "cantidades de materiales", "mano de obra", "control de gastos", "analisis de costos"],
+        reply: "Sí, elaboramos presupuestos de construcción y remodelaciones, cálculo de materiales, mano de obra y control de gastos. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["informe tecnico", "informes tecnicos", "comprar una propiedad", "factibilidad", "permisos de construccion"],
+        reply: "Sí, brindamos informes técnicos, asesoramiento antes de comprar una propiedad, estudios de factibilidad y asesoría en permisos y documentación. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
+      },
+      {
+        keys: ["permiso", "permisos", "tramitacion", "cronograma", "cronogramas", "contratos", "gestion de proyectos"],
+        reply: "Sí, realizamos gestión de documentación, tramitación de permisos (cuando esté autorizado), cronogramas y gestión de proyectos. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
+        wa: true
       }
-    };
+    ];
+
+    const ALL_SIX_AREAS =
+      "Estos son los servicios que ofrecemos:\n" +
+      "1. Diseño y planos\n" +
+      "2. Remodelaciones y renovaciones\n" +
+      "3. Construcción y supervisión\n" +
+      "4. Presupuestos y gestión económica\n" +
+      "5. Servicios técnicos y asesoramiento\n" +
+      "6. Gestiones y administración\n\n" +
+      "¿Sobre cuál de estas 6 áreas deseas más información o deseas hablar con el ingeniero por WhatsApp?";
 
     const history = [];
     const chatMessages = document.getElementById("chatMessages");
@@ -344,7 +349,7 @@
         link.href = WHATSAPP_URL;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+        link.textContent = "Ir a WhatsApp";
         div.appendChild(link);
       }
 
@@ -360,79 +365,94 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function buildLocalSmartReply(rawMessage) {
-      const q = normalizeText(rawMessage);
+    function buildSmartReply(rawMessage) {
+      const q = normalizeText(rawMessage).trim();
+
       const wantsWhatsapp =
         q.includes("whatsapp") ||
         q.includes("confirmar") ||
         q.includes("agendar") ||
-        q.includes("contactar") ||
         q.includes("hablar con el ingeniero") ||
         q.includes("ir a whatsapp");
 
       if (wantsWhatsapp) {
         return {
-          text: "Para confirmar el servicio o coordinar directamente, utiliza el botón de WhatsApp para comunicarte con el Ingeniero Elvis.",
+          text: "Si quieres confirmar un servicio o hablar directamente con el ingeniero, dale al botón de WhatsApp y te atenderá.",
           wa: true
         };
       }
 
-      if (q.includes("costo") || q.includes("precio") || q.includes("tarifa") || q.includes("cuanto cobra") || q.includes("presupuesto precio")) {
+      const asksCost =
+        q.includes("costo") ||
+        q.includes("costos") ||
+        q.includes("precio") ||
+        q.includes("precios") ||
+        q.includes("tarifa") ||
+        q.includes("cuanto cobra") ||
+        q.includes("cuanto cuesta");
+
+      if (asksCost) {
         return {
-          text: "Para consultar costos, comuníquese directamente con el ingeniero para obtener más información.",
-          wa: false
+          text: "Si quieres saber más sobre costos, dale al botón de WhatsApp para hablar directamente con el ingeniero.",
+          wa: true
         };
       }
 
-      if (q.includes("modalidad") || q.includes("donde") || q.includes("ubicacion") || q.includes("caracas") || q.includes("remota") || q.includes("remoto")) {
+      const asksModality =
+        q.includes("modalidad") ||
+        q.includes("donde atienden") ||
+        q.includes("ubicacion") ||
+        q.includes("caracas") ||
+        q.includes("remota") ||
+        q.includes("remoto");
+
+      if (asksModality) {
         return {
-          text: "Atendemos en la zona de Caracas y también mediante asesoría remota.\n\nLas 6 áreas principales son:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
-          wa: false
+          text: "Sí, atendemos en Caracas y también mediante asesoría remota. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
+          wa: true
         };
       }
 
-      const matches = [];
-      for (const [num, cat] of Object.entries(SERVICIOS)) {
-        const titleNorm = normalizeText(cat.titulo);
-        const itemsNorm = cat.items.map(normalizeText);
-        if (
-          q === num ||
-          q.includes(`area ${num}`) ||
-          q.includes(`servicio ${num}`) ||
-          q.includes(`punto ${num}`) ||
-          titleNorm.split(" ").some((w) => w.length > 4 && q.includes(w)) ||
-          itemsNorm.some((item) => q.split(/\s+/).some((w) => w.length > 4 && item.includes(w)))
-        ) {
-          matches.push(cat);
+      for (const entry of SPECIFIC_SERVICES) {
+        if (entry.keys.some((k) => q.includes(k))) {
+          return {
+            text: entry.reply,
+            wa: entry.wa
+          };
         }
       }
 
-      if (matches.length === 1) {
-        const cat = matches[0];
-        const lista = cat.items.map((i) => `• ${i}`).join("\n");
+      const asksAllServices =
+        q.includes("que servicio") ||
+        q.includes("que servicios") ||
+        q.includes("servicios") ||
+        q.includes("ofreces") ||
+        q.includes("ofrece") ||
+        q.includes("hacen") ||
+        q === "1" ||
+        q === "2" ||
+        q === "3" ||
+        q === "4" ||
+        q === "5" ||
+        q === "6";
+
+      if (asksAllServices) {
         return {
-          text: `${cat.titulo}\n\nIncluye:\n${lista}\n\nAtendemos en Caracas y mediante asesoría remota. ¿Deseas confirmar este servicio o consultar otra de las 6 áreas?`,
+          text: ALL_SIX_AREAS,
           wa: false
         };
       }
 
-      if (
-        q.includes("servicio") ||
-        q.includes("ofrece") ||
-        q.includes("hacen") ||
-        q.includes("hola") ||
-        q.includes("ayuda") ||
-        q.includes("info")
-      ) {
+      if (q === "hola" || q === "buenas" || q.includes("buenos dias") || q.includes("buenas tardes") || q.includes("buenas noches")) {
         return {
-          text: "1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
+          text: "Hola, ¿en qué servicio te puedo orientar hoy? Puedes preguntarme por un servicio específico o escribir \"servicios\" para ver las 6 áreas.",
           wa: false
         };
       }
 
       return {
-        text: "No cuento con ese dato exacto dentro de la información oficial disponible.\n\nLas 6 áreas de servicio del Ingeniero Elvis son:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
-        wa: false
+        text: "No, ese servicio o dato no figura dentro de la información oficial disponible. Si quieres aclarar dudas directamente con el ingeniero, dale al botón de WhatsApp.",
+        wa: true
       };
     }
 
@@ -473,21 +493,21 @@
           link.href = WHATSAPP_URL;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+          link.textContent = "Ir a WhatsApp";
           thinkingEl.appendChild(link);
         }
 
         history.push({ role: "user", text: messageText });
         history.push({ role: "model", text: reply });
       } catch (_err) {
-        const local = buildLocalSmartReply(messageText);
+        const local = buildSmartReply(messageText);
         thinkingEl.textContent = local.text;
         if (local.wa) {
           const link = document.createElement("a");
           link.href = WHATSAPP_URL;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+          link.textContent = "Ir a WhatsApp";
           thinkingEl.appendChild(link);
         }
         history.push({ role: "user", text: messageText });
