@@ -41,8 +41,8 @@
     .chat-container {
       width: 100%;
       max-width: 470px;
-      height: 89vh;
-      max-height: 780px;
+      height: 85vh;
+      max-height: 760px;
       background: var(--card);
       border-radius: 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
@@ -89,7 +89,7 @@
     .quick-topics {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 8px 12px;
       display: flex;
       gap: 7px;
       overflow-x: auto;
@@ -124,7 +124,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       background: #ffffff;
     }
 
@@ -132,8 +132,8 @@
       max-width: 88%;
       padding: 11px 14px;
       border-radius: 14px;
-      font-size: 13.8px;
-      line-height: 1.48;
+      font-size: 13.5px;
+      line-height: 1.45;
       white-space: pre-line;
       word-wrap: break-word;
     }
@@ -156,7 +156,7 @@
       align-self: flex-start;
       max-width: 90%;
       background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      border: 1px solid #86efac;
       border-radius: 14px;
       padding: 12px 14px;
       font-size: 13px;
@@ -177,7 +177,7 @@
       text-decoration: none;
       font-weight: 600;
       font-size: 13px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 10px;
     }
 
@@ -261,15 +261,15 @@
       <div class="brand-badge">ELV</div>
       <div>
         <div class="brand-title">Ingeniero Elvis</div>
-        <div class="brand-subtitle">Ing. Civil • Caracas y Asesoría Remota</div>
+        <div class="brand-subtitle">Ing. Civil · Caracas y Asesoría Remota</div>
       </div>
     </header>
 
     <div class="quick-topics">
-      <button class="topic-btn" data-q="¿Qué servicios ofrece?">Servicios</button>
-      <button class="topic-btn" data-q="¿Cómo consultar costos?">Costos</button>
-      <button class="topic-btn" data-q="¿Cuál es su modalidad de trabajo?">Modalidad</button>
-      <button class="topic-btn" data-q="Confírmame y quiero hablar con el ingeniero">Confirmar servicio</button>
+      <button class="topic-btn" type="button" data-q="¿Qué servicios ofrece?">Servicios</button>
+      <button class="topic-btn" type="button" data-q="¿Cómo consultar costos?">Costos</button>
+      <button class="topic-btn" type="button" data-q="¿Cuál es su modalidad de trabajo?">Modalidad</button>
+      <button class="topic-btn" type="button" data-q="Confirmo y quiero hablar con el ingeniero">Confirmar servicio</button>
     </div>
 
     <main class="chat-messages" id="chatMessages"></main>
@@ -295,119 +295,21 @@
   </div>
 
   <script>
-    // =========================================================================
-    // FICHA DEL INGENIERO ELVIS (Referencia para backend/IA Gemini 3.5 si se usa)
-    // =========================================================================
-    const ENGINEER_PROFILE = {
-      name: "Ingeniero Elvis",
-      specialty: "Ing. Civil",
-      modality: "En la zona de Caracas y también asesoría remota.",
-      whatsappNumber: "584120000000", // Reemplaza con el número real del Ingeniero Elvis (código país + número)
-      costPolicy: "Para consultar costos, comunicarse directamente con el ingeniero para obtener más información.",
-      services: [
-        {
-          id: 1,
-          title: "1. Diseño y planos",
-          keywords: ["1", "diseño", "plano", "autocad", "arquitecton", "estructural", "electric", "sanitari", "fachada"],
-          items: [
-            "Elaboración de planos en AutoCAD.",
-            "Planos arquitectónicos.",
-            "Planos de distribución de espacios.",
-            "Planos estructurales.",
-            "Planos eléctricos y sanitarios, según su especialización.",
-            "Modificación y actualización de planos existentes.",
-            "Diseño de fachadas."
-          ]
-        },
-        {
-          id: 2,
-          title: "2. Remodelaciones y renovaciones",
-          keywords: ["2", "remodel", "renovac", "casa", "apartamento", "cocina", "baño", "tienda", "local", "oficina", "ampliacion", "demolicion", "modernizacion"],
-          items: [
-            "Remodelación de casas y apartamentos.",
-            "Remodelación de cocinas y baños.",
-            "Remodelación de tiendas y locales comerciales.",
-            "Renovación de oficinas y empresas.",
-            "Ampliación de viviendas.",
-            "Modificación de habitaciones y distribución de espacios.",
-            "Renovación de fachadas.",
-            "Diseño y renovación de interiores.",
-            "Demolición y reconstrucción de espacios, con evaluación técnica previa.",
-            "Modernización de edificios."
-          ]
-        },
-        {
-          id: 3,
-          title: "3. Construcción y supervisión",
-          keywords: ["3", "construc", "supervis", "administracion", "direccion", "calidad", "avance", "trabajador", "contratista", "inspeccion"],
-          items: [
-            "Supervisión de obras.",
-            "Administración y control de obras.",
-            "Dirección de proyectos de construcción.",
-            "Control de calidad de materiales.",
-            "Seguimiento del avance de construcción.",
-            "Coordinación de trabajadores y contratistas.",
-            "Inspecciones técnicas."
-          ]
-        },
-        {
-          id: 4,
-          title: "4. Presupuestos y gestión económica",
-          keywords: ["4", "presupuest", "gestion economica", "cantidad", "materiales", "mano de obra", "ofertas", "gastos", "costos del proyecto"],
-          items: [
-            "Elaboración de presupuestos de construcción.",
-            "Presupuestos de remodelaciones.",
-            "Cálculo de cantidades de materiales.",
-            "Cálculo de costos de mano de obra.",
-            "Comparación de ofertas de contratistas.",
-            "Control de gastos de construcción.",
-            "Análisis de costos de proyectos."
-          ]
-        },
-        {
-          id: 5,
-          title: "5. Servicios técnicos y asesoramiento",
-          keywords: ["5", "tecnic", "asesor", "informe", "vivienda", "edificio", "problemas estructurales", "comprar una propiedad", "factibilidad", "permisos"],
-          items: [
-            "Informes técnicos.",
-            "Inspección de viviendas y edificios.",
-            "Evaluación del estado de construcciones.",
-            "Detección de problemas estructurales.",
-            "Asesoramiento antes de comprar una propiedad.",
-            "Asesoramiento para remodelaciones.",
-            "Estudios de factibilidad.",
-            "Asesoramiento en permisos de construcción y documentación."
-          ]
-        },
-        {
-          id: 6,
-          title: "6. Gestiones y administración",
-          keywords: ["6", "gestion", "administr", "documentacion", "tramitacion", "permisos", "contrato", "cronograma"],
-          items: [
-            "Gestión de documentación de proyectos.",
-            "Tramitación de permisos, cuando esté autorizado.",
-            "Coordinación con arquitectos y contratistas.",
-            "Preparación de contratos y documentación técnica.",
-            "Elaboración de cronogramas de trabajo.",
-            "Gestión de proyectos de construcción."
-          ]
-        }
-      ]
-    };
-
-    // Estado simple de conversación para saber qué servicio se mencionó último
-    let lastServiceId = null;
+    const WORKER_URL = "https://ingeniero-elvis-chatbot.norbidatasolucion.workers.dev";
+    const WHATSAPP_NUMBER = "201096137972";
+    const ENGINEER_NAME = "Ingeniero Elvis";
 
     const chatMessages = document.getElementById("chatMessages");
     const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
     const footerWaLink = document.getElementById("footerWaLink");
+    const conversationHistory = [];
 
     function buildWhatsAppUrl(customText = "") {
-      const baseText =
+      const msg =
         customText ||
-        `Hola ${ENGINEER_PROFILE.name}, vengo desde el asistente web y deseo más información para confirmar un servicio de ingeniería civil.`;
-      return `https://wa.me/${ENGINEER_PROFILE.whatsappNumber}?text=${encodeURIComponent(baseText)}`;
+        `Hola ${ENGINEER_NAME}, vengo desde el asistente web y deseo más información para confirmar un servicio.`;
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
     footerWaLink.href = buildWhatsAppUrl();
@@ -418,6 +320,7 @@
       div.textContent = text;
       chatMessages.appendChild(div);
       chatMessages.scrollTop = chatMessages.scrollHeight;
+      return div;
     }
 
     function appendConfirmCard(contextNote = "") {
@@ -426,11 +329,11 @@
 
       const p = document.createElement("p");
       p.textContent =
-        "Confírmame y te dirijo a WhatsApp: toca el botón de abajo para abrir el chat directo con el Ingeniero Elvis y coordinar tu servicio.";
+        "Confírmame y te dirijo a WhatsApp: toca el botón de abajo para abrir el chat directo con el Ingeniero Elvis.";
 
       const waMsg = contextNote
-        ? `Hola ${ENGINEER_PROFILE.name}, confírmame por favor. Quiero coordinar/consultar sobre: ${contextNote}.`
-        : `Hola ${ENGINEER_PROFILE.name}, confírmame por favor para coordinar mi servicio de ingeniería civil.`;
+        ? `Hola ${ENGINEER_NAME}, confírmame por favor. Quiero coordinar/consultar sobre: ${contextNote}.`
+        : `Hola ${ENGINEER_NAME}, confírmame por favor para coordinar mi servicio de ingeniería civil.`;
 
       const link = document.createElement("a");
       link.className = "btn-wa-inline";
@@ -445,140 +348,42 @@
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function formatServicesOverview() {
-      const list = ENGINEER_PROFILE.services.map((s) => s.title).join("\n");
-      return (
-        `${ENGINEER_PROFILE.name} (${ENGINEER_PROFILE.specialty}) ofrece estos 6 servicios principales:\n\n` +
-        `${list}\n\n` +
-        `¿Quieres saber más información sobre cuál servicio o área? (Puedes escribir el número del 1 al 6 o el nombre del servicio).`
-      );
-    }
-
-    function formatServiceDetail(serviceObj) {
-      return (
-        `${serviceObj.title}:\n` +
-        `• ${serviceObj.items.join("\n• ")}\n\n` +
-        `Si quieres saber más información sobre otro servicio, indícalo o dime si deseas confirmar con el ingeniero.\n` +
-        `${ENGINEER_PROFILE.costPolicy}`
-      );
-    }
-
-    function findMatchingService(q) {
-      for (const srv of ENGINEER_PROFILE.services) {
-        if (q === String(srv.id)) return srv;
-        for (const kw of srv.keywords) {
-          if (q.includes(kw)) return srv;
-        }
-      }
-      return null;
-    }
-
-    function generateStrictResponse(rawText) {
-      const q = rawText.toLowerCase().trim();
-
-      const wantsConfirm =
-        q.includes("confirm") ||
-        q.includes("whatsapp") ||
-        q.includes("contrat") ||
-        q.includes("agendar") ||
-        q.includes("hablar con el ingeniero") ||
-        q.includes("dirijo") ||
-        q.includes("dirigir");
-
-      if (wantsConfirm) {
-        const currentSrv = ENGINEER_PROFILE.services.find((s) => s.id === lastServiceId);
-        return {
-          reply: `Perfecto. Para confirmar un servicio o revisar los detalles de tu proyecto con ${ENGINEER_PROFILE.name}, te dejo el acceso directo a WhatsApp.\n\n${ENGINEER_PROFILE.costPolicy}`,
-          showConfirmCard: true,
-          contextNote: currentSrv ? currentSrv.title : rawText
-        };
-      }
-
-      const isAffirmative =
-        q === "si" ||
-        q === "sí" ||
-        q === "si por favor" ||
-        q === "sí por favor" ||
-        q === "si, por favor" ||
-        q === "sí, por favor" ||
-        q === "por favor" ||
-        q === "claro" ||
-        q === "dale" ||
-        q === "ok" ||
-        q === "okay";
-
-      if (isAffirmative) {
-        if (lastServiceId) {
-          const srv = ENGINEER_PROFILE.services.find((s) => s.id === lastServiceId);
-          if (srv) {
-            return {
-              reply: formatServiceDetail(srv),
-              showConfirmCard: false
-            };
-          }
-        }
-        return {
-          reply: formatServicesOverview(),
-          showConfirmCard: false
-        };
-      }
-
-      if (q.includes("costo") || q.includes("precio") || q.includes("cuanto cobra") || q.includes("cuánto cobra") || q.includes("tarifa")) {
-        return {
-          reply: `${ENGINEER_PROFILE.costPolicy}\n\nSi deseas más información o confirmar un servicio con el ingeniero, indícalo y te muestro el acceso a WhatsApp.`,
-          showConfirmCard: false
-        };
-      }
-
-      if (q.includes("modalidad") || q.includes("caracas") || q.includes("remoto") || q.includes("zona") || q.includes("donde")) {
-        return {
-          reply: `Modalidad de atención del ${ENGINEER_PROFILE.name} (${ENGINEER_PROFILE.specialty}):\n${ENGINEER_PROFILE.modality}\n\n${ENGINEER_PROFILE.costPolicy}`,
-          showConfirmCard: false
-        };
-      }
-
-      const matchedService = findMatchingService(q);
-      if (matchedService) {
-        lastServiceId = matchedService.id;
-        return {
-          reply: formatServiceDetail(matchedService),
-          showConfirmCard: false
-        };
-      }
-
-      if (q.includes("servicio") || q.includes("ofrece") || q.includes("que hace") || q.includes("qué hace") || q.includes("especialidad")) {
-        return {
-          reply: formatServicesOverview(),
-          showConfirmCard: false
-        };
-      }
-
-      if (q === "hola" || q.includes("buenos dias") || q.includes("buenos días") || q.includes("buenas tardes") || q.includes("buenas noches")) {
-        return {
-          reply: `Hola, bienvenido al asistente del ${ENGINEER_PROFILE.name} (${ENGINEER_PROFILE.specialty}). Atendemos en la zona de Caracas y también asesoría remota.\n\nSi quieres ver los 6 servicios principales, pregúntame "¿qué servicios ofrece?". Si deseas más información o confirmar un servicio con el ingeniero, dímelo y te habilito WhatsApp.`,
-          showConfirmCard: false
-        };
-      }
-
-      // Respuesta estricta sin inventar datos fuera de la ficha
-      return {
-        reply:
-          `Solo puedo responder con la información registrada del ${ENGINEER_PROFILE.name} (${ENGINEER_PROFILE.specialty}) para no darte datos incorrectos o inventados.\n\n` +
-          `${ENGINEER_PROFILE.costPolicy} Si deseas confirmar un servicio o consultar más información con él, escribe "confírmame".`,
-        showConfirmCard: false
-      };
-    }
-
-    function handleUserMessage(text) {
+    async function handleUserMessage(text) {
       const clean = text.trim();
       if (!clean) return;
 
       appendMessage(clean, "user");
-      const result = generateStrictResponse(clean);
-      appendMessage(result.reply, "bot");
+      const loadingMsg = appendMessage("Escribiendo...", "bot");
 
-      if (result.showConfirmCard) {
-        appendConfirmCard(result.contextNote || clean);
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: clean,
+            history: conversationHistory
+          })
+        });
+
+        const data = await res.json();
+        const reply = data.reply || "No pude procesar la consulta en este momento. Intenta de nuevo.";
+        loadingMsg.textContent = reply;
+
+        conversationHistory.push({ role: "user", text: clean });
+        conversationHistory.push({ role: "model", text: reply });
+
+        const lower = clean.toLowerCase();
+        if (
+          lower.includes("confirmo") ||
+          lower.includes("whatsapp") ||
+          lower.includes("contrat") ||
+          lower.includes("agendar") ||
+          lower.includes("hablar con el ingeniero")
+        ) {
+          appendConfirmCard(clean);
+        }
+      } catch (err) {
+        loadingMsg.textContent = "Error al conectar con el asistente. Intenta de nuevo.";
       }
     }
 
@@ -596,7 +401,7 @@
     });
 
     appendMessage(
-      `Hola, soy el asistente del ${ENGINEER_PROFILE.name} (${ENGINEER_PROFILE.specialty}). Modalidad: en la zona de Caracas y también asesoría remota.\n\n${formatServicesOverview()}`,
+      `Hola, soy el asistente virtual del ${ENGINEER_NAME} (Ingeniero Civil). Atendemos en Caracas y mediante asesoría remota. ¿En qué servicio te puedo orientar hoy?`,
       "bot"
     );
   </script>
