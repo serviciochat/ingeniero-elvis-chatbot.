@@ -223,7 +223,7 @@
       <button class="quick-btn" type="button" onclick="sendQuick('¿Qué servicios ofreces?')">Servicios</button>
       <button class="quick-btn" type="button" onclick="sendQuick('¿Cuáles son los costos?')">Costos</button>
       <button class="quick-btn" type="button" onclick="sendQuick('¿Cuál es la modalidad de atención?')">Modalidad</button>
-      <button class="quick-btn" type="button" onclick="sendQuick('Quiero confirmar un servicio por WhatsApp')">Confirmar servicio</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('Quiero hablar con el ingeniero')">Hablar con el ingeniero</button>
     </div>
 
     <div class="chat-messages" id="chatMessages">
@@ -254,73 +254,59 @@
     const SPECIFIC_SERVICES = [
       {
         keys: ["autocad", "cad"],
-        reply: "Sí, elaboramos planos en AutoCAD. Si quieres más información o aclarar dudas, dale al botón de WhatsApp y habla directamente con el ingeniero.",
-        wa: true
+        reply: "Sí, elaboramos planos en AutoCAD. Si deseas consultar detalles o hablar con el ingeniero, indícalo y te conectamos por WhatsApp."
       },
       {
-        keys: ["inspeccion de casa", "inspeccion de viviendas", "inspeccion de edificios", "detectar falla", "problemas estructurales", "evaluacion del estado", "inspeccion"],
-        reply: "Sí, se hace inspección de viviendas/edificios y detección de fallas o problemas estructurales. Si quieres más información o aclarar dudas, dale al botón de WhatsApp y el ingeniero te atiende.",
-        wa: true
+        keys: ["inspeccion de casa", "inspeccion de viviendas", "inspeccion de edificios", "inspeccione el problema", "inspecciona el problema", "detectar falla", "problemas estructurales", "evaluacion del estado", "inspeccion"],
+        reply: "Sí, se hace inspección de viviendas o edificios y detección de fallas o problemas estructurales. Si deseas coordinar o hablar con el ingeniero, indícalo y te damos el acceso a WhatsApp."
       },
       {
         keys: ["plano arquitectonico", "planos arquitectonicos", "arquitectonico"],
-        reply: "Sí, realizamos planos arquitectónicos. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, realizamos planos arquitectónicos."
       },
       {
         keys: ["distribucion de espacios", "distribucion"],
-        reply: "Sí, elaboramos planos de distribución de espacios y modificación de habitaciones. Si quieres más información, dale al botón de WhatsApp y el ingeniero te aclara dudas.",
-        wa: true
+        reply: "Sí, elaboramos planos de distribución de espacios y modificación de habitaciones."
       },
       {
         keys: ["plano estructural", "planos estructurales", "estructural"],
-        reply: "Sí, hacemos planos estructurales. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, hacemos planos estructurales."
       },
       {
         keys: ["electrico", "electricos", "sanitario", "sanitarios"],
-        reply: "Sí, elaboramos planos eléctricos y sanitarios, según su especialización. Si quieres más información, dale al botón de WhatsApp para consultar con el ingeniero.",
-        wa: true
+        reply: "Sí, elaboramos planos eléctricos y sanitarios, según su especialización."
       },
       {
         keys: ["modificar plano", "modificacion de planos", "actualizar planos", "planos existentes"],
-        reply: "Sí, realizamos modificación y actualización de planos existentes. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, realizamos modificación y actualización de planos existentes."
       },
       {
         keys: ["fachada", "fachadas"],
-        reply: "Sí, hacemos diseño y renovación de fachadas. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, hacemos diseño y renovación de fachadas."
       },
       {
         keys: ["remodelacion", "remodelaciones", "renovar", "renovaciones", "cocina", "cocinas", "bano", "banos", "local comercial", "oficina", "oficinas", "ampliacion", "interiores"],
-        reply: "Sí, realizamos remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales, oficinas, ampliaciones e interiores). Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, realizamos remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales, oficinas, ampliaciones e interiores)."
       },
       {
         keys: ["demolicion", "demoler", "reconstruccion"],
-        reply: "Sí, hacemos demolición y reconstrucción de espacios con evaluación técnica previa. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, hacemos demolición y reconstrucción de espacios con evaluación técnica previa."
       },
       {
         keys: ["supervision de obra", "supervision de obras", "supervisar", "control de obra", "direccion de proyectos", "avance de construccion", "contratistas"],
-        reply: "Sí, ofrecemos supervisión, administración, control y dirección de obras y proyectos de construcción. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, ofrecemos supervisión, administración, control y dirección de obras y proyectos de construcción."
       },
       {
         keys: ["presupuesto", "presupuestos", "cantidades de materiales", "mano de obra", "control de gastos", "analisis de costos"],
-        reply: "Sí, elaboramos presupuestos de construcción y remodelaciones, cálculo de materiales, mano de obra y control de gastos. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, elaboramos presupuestos de construcción y remodelaciones, cálculo de materiales, mano de obra y control de gastos."
       },
       {
         keys: ["informe tecnico", "informes tecnicos", "comprar una propiedad", "factibilidad", "permisos de construccion"],
-        reply: "Sí, brindamos informes técnicos, asesoramiento antes de comprar una propiedad, estudios de factibilidad y asesoría en permisos y documentación. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, brindamos informes técnicos, asesoramiento antes de comprar una propiedad, estudios de factibilidad y asesoría en permisos y documentación."
       },
       {
         keys: ["permiso", "permisos", "tramitacion", "cronograma", "cronogramas", "contratos", "gestion de proyectos"],
-        reply: "Sí, realizamos gestión de documentación, tramitación de permisos (cuando esté autorizado), cronogramas y gestión de proyectos. Si quieres más información, dale al botón de WhatsApp para hablar con el ingeniero.",
-        wa: true
+        reply: "Sí, realizamos gestión de documentación, tramitación de permisos (cuando esté autorizado), cronogramas y gestión de proyectos."
       }
     ];
 
@@ -332,7 +318,7 @@
       "4. Presupuestos y gestión económica\n" +
       "5. Servicios técnicos y asesoramiento\n" +
       "6. Gestiones y administración\n\n" +
-      "¿Sobre cuál de estas 6 áreas deseas más información o deseas hablar con el ingeniero por WhatsApp?";
+      "¿Sobre cuál de estas 6 áreas deseas más información?";
 
     const history = [];
     const chatMessages = document.getElementById("chatMessages");
@@ -365,19 +351,26 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
+    function isTalkToEngineerRequest(q) {
+      return (
+        q.includes("hablar con") ||
+        q.includes("hablar el ingeniero") ||
+        q.includes("hablar ingeniero") ||
+        q.includes("comunicarme con") ||
+        q.includes("contactar al ingeniero") ||
+        q.includes("contactar ingeniero") ||
+        q.includes("confirmar") ||
+        q.includes("whatsapp") ||
+        q.includes("agendar")
+      );
+    }
+
     function buildSmartReply(rawMessage) {
       const q = normalizeText(rawMessage).trim();
 
-      const wantsWhatsapp =
-        q.includes("whatsapp") ||
-        q.includes("confirmar") ||
-        q.includes("agendar") ||
-        q.includes("hablar con el ingeniero") ||
-        q.includes("ir a whatsapp");
-
-      if (wantsWhatsapp) {
+      if (isTalkToEngineerRequest(q)) {
         return {
-          text: "Si quieres confirmar un servicio o hablar directamente con el ingeniero, dale al botón de WhatsApp y te atenderá.",
+          text: "Perfecto, puedes hablar directamente con el ingeniero por WhatsApp para tratar tu consulta y los costos. Toca el botón de abajo para ir a WhatsApp.",
           wa: true
         };
       }
@@ -393,8 +386,8 @@
 
       if (asksCost) {
         return {
-          text: "Si quieres saber más sobre costos, dale al botón de WhatsApp para hablar directamente con el ingeniero.",
-          wa: true
+          text: "Para consultar costos, comuníquese directamente con el ingeniero para obtener más información.",
+          wa: false
         };
       }
 
@@ -408,8 +401,8 @@
 
       if (asksModality) {
         return {
-          text: "Sí, atendemos en Caracas y también mediante asesoría remota. Si quieres más información o aclarar dudas, dale al botón de WhatsApp para hablar con el ingeniero.",
-          wa: true
+          text: "Atendemos en Caracas y también mediante asesoría remota.",
+          wa: false
         };
       }
 
@@ -417,7 +410,7 @@
         if (entry.keys.some((k) => q.includes(k))) {
           return {
             text: entry.reply,
-            wa: entry.wa
+            wa: false
           };
         }
       }
@@ -445,14 +438,14 @@
 
       if (q === "hola" || q === "buenas" || q.includes("buenos dias") || q.includes("buenas tardes") || q.includes("buenas noches")) {
         return {
-          text: "Hola, ¿en qué servicio te puedo orientar hoy? Puedes preguntarme por un servicio específico o escribir \"servicios\" para ver las 6 áreas.",
+          text: "Hola, ¿en qué servicio te puedo orientar hoy?",
           wa: false
         };
       }
 
       return {
-        text: "No, ese servicio o dato no figura dentro de la información oficial disponible. Si quieres aclarar dudas directamente con el ingeniero, dale al botón de WhatsApp.",
-        wa: true
+        text: "No cuento con ese servicio o dato dentro de la información oficial disponible.",
+        wa: false
       };
     }
 
@@ -486,7 +479,7 @@
           throw new Error("Fallback local");
         }
 
-        const showWa = normalizeText(reply).includes("whatsapp") || normalizeText(messageText).includes("whatsapp");
+        const showWa = isTalkToEngineerRequest(normalizeText(messageText)) || normalizeText(reply).includes("whatsapp");
         thinkingEl.textContent = reply;
         if (showWa) {
           const link = document.createElement("a");
