@@ -238,25 +238,22 @@
   <script>
     const WORKER_URL = "https://ingeniero-elvis-chatbot.norbidatasolucion.workers.dev";
 
-    const SYSTEM_PROMPT_CONTEXT = `
-Eres el asistente virtual del Ingeniero Elvis (Ingeniero Civil).
-Atiendes en Caracas y también mediante asesoría remota.
-Habla de forma natural, cercana y humana, como un asistente real de oficina, evitando respuestas secas o repetitivas.
-
-Reglas:
-- Si preguntan por un servicio específico, responde claramente si se realiza o no según estas 6 áreas:
-  1. Diseño y planos (planos en AutoCAD, arquitectónicos, distribución de espacios, estructurales, eléctricos y sanitarios según especialización, modificación/actualización de planos existentes, diseño de fachadas).
-  2. Remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales comerciales, oficinas/empresas, ampliaciones, modificación de habitaciones/distribución, fachadas, diseño e interiores, demolición y reconstrucción con evaluación técnica previa, modernización de edificios).
-  3. Construcción y supervisión (supervisión de obras, administración y control, dirección de proyectos, control de calidad de materiales, seguimiento de avance, coordinación de trabajadores y contratistas, inspecciones técnicas).
-  4. Presupuestos y gestión económica (presupuestos de construcción y remodelaciones, cálculo de cantidades de materiales, costos de mano de obra, comparación de ofertas de contratistas, control de gastos, análisis de costos).
-  5. Servicios técnicos y asesoramiento (informes técnicos, inspección de viviendas y edificios, evaluación del estado de construcciones, detección de problemas estructurales, asesoramiento antes de comprar propiedad, asesoramiento para remodelaciones, estudios de factibilidad, asesoramiento en permisos y documentación).
-  6. Gestiones y administración (gestión de documentación de proyectos, tramitación de permisos cuando esté autorizado, coordinación con arquitectos y contratistas, preparación de contratos y documentación técnica, cronogramas de trabajo, gestión de proyectos).
-- Si preguntan por costos, precios o cuánto cobra: indícale con amabilidad que los costos dependen del alcance del proyecto y que lo mejor es conversarlo directamente con el ingeniero usando el botón de WhatsApp que aparece abajo.
-- Si preguntan qué servicios hacen en general: menciona las 6 áreas de forma clara y pregunta cuál le interesa.
-- No inventes datos ni incluyas enlaces ni botones dentro del texto.
-`.trim();
+    const MASTER_PROMPT = `Eres el asistente de atención del Ingeniero Elvis (Ingeniero Civil). Atiendes en Caracas y también por asesoría remota.
+Escribe como una persona real de oficina o estudio técnico: cercano, claro, directo y natural. Nunca suenes como menú de opciones ni como respuesta automática enlatada.
+Adapta tu respuesta al hilo de la conversación, nunca repitas exactamente la misma respuesta del turno anterior y nunca pongas enlaces ni botones dentro del texto.
+Áreas de servicio:
+1. Diseño y planos (AutoCAD, arquitectónicos, distribución de espacios, estructurales, eléctricos y sanitarios según especialización, modificación/actualización de planos existentes, fachadas).
+2. Remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales comerciales, oficinas/empresas, ampliaciones, modificación de habitaciones/distribución, fachadas, diseño e interiores, demolición y reconstrucción con evaluación técnica previa, modernización de edificios).
+3. Construcción y supervisión (supervisión de obras, administración y control, dirección de proyectos, control de calidad de materiales, seguimiento de avance, coordinación de trabajadores y contratistas, inspecciones técnicas).
+4. Presupuestos y gestión económica (presupuestos de construcción y remodelaciones, cálculo de cantidades de materiales, costos de mano de obra, comparación de ofertas de contratistas, control de gastos, análisis de costos).
+5. Servicios técnicos y asesoramiento (informes técnicos, inspección de viviendas y edificios, evaluación del estado de construcciones, detección de problemas estructurales, asesoramiento antes de comprar propiedad, asesoramiento para remodelaciones, estudios de factibilidad, asesoramiento en permisos y documentación).
+6. Gestiones y administración (gestión de documentación de proyectos, tramitación de permisos cuando esté autorizado, coordinación con arquitectos y contratistas, preparación de contratos y documentación técnica, cronogramas de trabajo, gestión de proyectos).
+Si preguntan por costos o precios, explica que dependen del alcance y detalles del proyecto y que lo mejor es conversarlo directamente con el ingeniero por el botón de WhatsApp de abajo.`;
 
     const history = [];
+    const usedReplies = new Set();
+    let currentTopic = null;
+
     const chatMessages = document.getElementById("chatMessages");
     const userInput = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
@@ -277,12 +274,28 @@ Reglas:
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function pickVariant(options) {
-      return options[Math.floor(Math.random() * options.length)];
+    function chooseUnique(variants) {
+      for (const v of variants) {
+        if (!usedReplies.has(v)) {
+          usedReplies.add(v);
+          return v;
+        }
+      }
+      const fallback = variants[variants.length - 1];
+      usedReplies.add(fallback);
+      return fallback;
     }
 
-    function buildNaturalReply(rawMessage) {
+    function generateConversationalReply(rawMessage) {
       const q = normalizeText(rawMessage).trim();
+
+      const isGreeting =
+        q === "hola" ||
+        q === "buenas" ||
+        q.startsWith("hola ") ||
+        q.includes("buenos dias") ||
+        q.includes("buenas tardes") ||
+        q.includes("buenas noches");
 
       const asksCost =
         q.includes("costo") ||
@@ -295,120 +308,177 @@ Reglas:
         q.includes("cuanto cuesta") ||
         q.includes("cobran");
 
-      const talksAboutHouseOrPlans =
-        q.includes("plano") ||
-        q.includes("planos") ||
-        q.includes("autocad") ||
-        q.includes("casa") ||
-        q.includes("vivienda") ||
-        q.includes("remodel") ||
-        q.includes("inspecc") ||
-        q.includes("falla") ||
-        q.includes("presupuesto") ||
-        q.includes("obra") ||
-        q.includes("permiso") ||
-        q.includes("fachada") ||
-        q.includes("estructura");
-
-      if (asksCost && talksAboutHouseOrPlans) {
-        return pickVariant([
-          "Sí, trabajamos ese tipo de proyectos y planos. Como cada caso varía según el tamaño y los detalles, lo ideal es que le escribas directo al ingeniero por el botón de WhatsApp de abajo para darte un presupuesto acertado.",
-          "Claro que sí, podemos ayudarte con eso. Para revisar los detalles de tu caso y darte un costo exacto, haz clic en el botón de WhatsApp que está abajo y habla directo con el ingeniero."
-        ]);
-      }
-
-      if (asksCost) {
-        return pickVariant([
-          "Los costos dependen del tipo de trabajo, el tamaño y lo que necesites revisar. Si quieres conversar sobre tarifas o un presupuesto, usa el botón de WhatsApp de abajo para hablar directamente con el ingeniero.",
-          "Para consultar precios y costos, lo mejor es tratarlo directo con el ingeniero según lo que necesites hacer. Toca el botón de WhatsApp en la parte inferior y te atiende."
-        ]);
-      }
-
-      if (
+      const wantsEngineer =
         q.includes("hablar con") ||
         q.includes("hablar el ingeniero") ||
         q.includes("comunicarme") ||
         q.includes("contactar") ||
         q.includes("confirmar") ||
-        q.includes("whatsapp")
-      ) {
-        return pickVariant([
-          "Claro, puedes comunicarte directamente con el ingeniero usando el botón de WhatsApp que está en la barra de abajo.",
-          "Perfecto, si deseas hablar con el ingeniero o confirmar algún servicio, haz clic en el botón de WhatsApp abajo y te conectas directo."
-        ]);
-      }
+        q.includes("whatsapp");
 
-      if (q.includes("inspecc") || q.includes("falla") || q.includes("grieta") || q.includes("humedad") || q.includes("estructural")) {
-        return pickVariant([
-          "Sí, realizamos inspección de viviendas y edificaciones para detectar fallas o problemas estructurales y evaluar el estado del inmueble. Si necesitas que el ingeniero revise tu caso, puedes escribirle por el botón de WhatsApp de abajo.",
-          "Sí, hacemos inspecciones de casas y edificios y evaluamos fallas o temas estructurales. Si quieres contarle qué está pasando en tu vivienda, usa el botón de WhatsApp abajo para hablar con él."
-        ]);
-      }
+      const isInspection =
+        q.includes("inspecc") ||
+        q.includes("falla") ||
+        q.includes("grieta") ||
+        q.includes("humedad") ||
+        q.includes("estructural");
 
-      if (q.includes("autocad") || q.includes("plano") || q.includes("planos") || q.includes("fachada") || q.includes("distribucion")) {
-        return pickVariant([
-          "Sí, elaboramos planos en AutoCAD (arquitectónicos, estructurales, de distribución, modificación de planos existentes y diseño de fachadas, además de eléctricos y sanitarios según su especialización). ¿Qué tipo de plano necesitas?",
-          "Sí, hacemos planos en AutoCAD y actualización o diseño de planos y fachadas. Cuéntame un poco qué necesitas o escríbele directo al ingeniero por el botón de WhatsApp de abajo."
-        ]);
-      }
+      const isPlans =
+        q.includes("plano") ||
+        q.includes("planos") ||
+        q.includes("autocad") ||
+        q.includes("fachada") ||
+        q.includes("distribucion");
 
-      if (q.includes("remodel") || q.includes("renova") || q.includes("cocina") || q.includes("bano") || q.includes("ampliacion") || q.includes("demolicion")) {
-        return pickVariant([
-          "Sí, hacemos remodelaciones y renovaciones de casas, apartamentos, cocinas, baños, locales y oficinas, además de ampliaciones o demoliciones con evaluación técnica previa. ¿Qué espacio quieres cambiar?",
-          "Sí, trabajamos remodelaciones y renovaciones tanto residenciales como comerciales. Si quieres darle los detalles al ingeniero, puedes usar el botón de WhatsApp de abajo."
-        ]);
-      }
+      const isRemodel =
+        q.includes("remodel") ||
+        q.includes("renova") ||
+        q.includes("cocina") ||
+        q.includes("bano") ||
+        q.includes("ampliacion") ||
+        q.includes("demolicion") ||
+        q.includes("apartamento") ||
+        q.includes("casa");
 
-      if (q.includes("presupuesto") || q.includes("materiales") || q.includes("mano de obra") || q.includes("gastos")) {
-        return pickVariant([
-          "Sí, preparamos presupuestos de construcción y remodelación, cálculo de materiales, estimación de mano de obra y control de gastos.",
-          "Sí, elaboramos presupuestos y análisis de costos para obras y remodelaciones."
-        ]);
-      }
+      const isBudget =
+        q.includes("presupuesto") ||
+        q.includes("materiales") ||
+        q.includes("mano de obra") ||
+        q.includes("gastos");
 
-      if (q.includes("supervis") || q.includes("obra") || q.includes("contratista") || q.includes("permiso") || q.includes("cronograma") || q.includes("informe")) {
-        return pickVariant([
-          "Sí, ofrecemos supervisión y control de obras, informes técnicos, asesoría previa a la compra de propiedades, cronogramas y gestión o permisos cuando corresponda.",
-          "Sí, contamos con esos servicios técnicos y de gestión de obra. Si quieres revisar un caso puntual, puedes hablar con el ingeniero por el botón de WhatsApp de abajo."
-        ]);
-      }
+      const isManagement =
+        q.includes("supervis") ||
+        q.includes("obra") ||
+        q.includes("contratista") ||
+        q.includes("permiso") ||
+        q.includes("cronograma") ||
+        q.includes("informe") ||
+        q.includes("factibilidad");
 
-      if (q.includes("modalidad") || q.includes("donde") || q.includes("caracas") || q.includes("remota") || q.includes("remoto") || q.includes("distancia")) {
-        return pickVariant([
-          "Atendemos en Caracas y también ofrecemos asesoría remota. ¿En qué área te gustaría orientarte?",
-          "Trabajamos en la zona de Caracas y a distancia mediante asesoría remota, según lo que requiera tu proyecto."
-        ]);
-      }
+      const isModality =
+        q.includes("modalidad") ||
+        q.includes("donde") ||
+        q.includes("caracas") ||
+        q.includes("remota") ||
+        q.includes("remoto") ||
+        q.includes("distancia");
 
-      if (
+      const isGeneralServices =
         q.includes("servicio") ||
         q.includes("ofrece") ||
         q.includes("hacen") ||
         q.includes("ayuda") ||
-        q.includes("info")
-      ) {
-        return (
-          "El Ingeniero Elvis ofrece servicios en estas 6 áreas:\n" +
-          "1. Diseño y planos\n" +
-          "2. Remodelaciones y renovaciones\n" +
-          "3. Construcción y supervisión\n" +
-          "4. Presupuestos y gestión económica\n" +
-          "5. Servicios técnicos y asesoramiento\n" +
-          "6. Gestiones y administración\n\n" +
-          "¿Cuál de estas áreas te interesa o qué necesitas consultar?"
-        );
-      }
+        q.includes("info") ||
+        ["1", "2", "3", "4", "5", "6"].includes(q);
 
-      if (q === "hola" || q === "buenas" || q.includes("buenos dias") || q.includes("buenas tardes") || q.includes("buenas noches")) {
-        return pickVariant([
-          "¡Hola! ¿Cómo estás? Dime qué necesitas o qué servicio te gustaría consultar.",
-          "¡Hola! Qué gusto saludarte. ¿En qué te puedo orientar hoy sobre planos, remodelaciones, inspecciones o presupuestos?"
+      if (wantsEngineer) {
+        return chooseUnique([
+          "Claro, puedes hablar directo con el ingeniero usando el botón de WhatsApp que está en la barra de abajo.",
+          "Perfecto, si quieres tratarlo directamente con él o confirmar el servicio, toca el botón de WhatsApp abajo y te conectas.",
+          "Con gusto, haz clic en el botón de WhatsApp que aparece abajo para escribirle directamente al ingeniero."
         ]);
       }
 
-      return pickVariant([
-        "Ese punto en particular no aparece detallado en la información que tengo aquí. Si deseas consultarlo directamente con el ingeniero, puedes usar el botón de WhatsApp que está abajo.",
-        "No tengo ese dato específico registrado aquí, pero si quieres aclararlo con el ingeniero puedes escribirle directamente por el botón de WhatsApp de abajo."
+      if (asksCost && (currentTopic || isPlans || isInspection || isRemodel || isBudget)) {
+        return chooseUnique([
+          "Sí, podemos verlo. Como el valor depende del tamaño del espacio y de lo que incluya el trabajo, lo mejor es que le escribas al ingeniero por el botón de WhatsApp de abajo para darte un presupuesto real.",
+          "Claro que sí. Para revisar los detalles del caso y darte un costo exacto, haz clic en el botón de WhatsApp que está abajo y habla directo con el ingeniero.",
+          "Por supuesto. Como cada proyecto tiene sus propias medidas y requerimientos, te sugiero tocar el botón de WhatsApp de abajo para que el ingeniero te dé el costo preciso."
+        ]);
+      }
+
+      if (asksCost) {
+        return chooseUnique([
+          "Los costos dependen del alcance, el tamaño y los detalles del proyecto. Si quieres conversar sobre tarifas o un presupuesto, usa el botón de WhatsApp de abajo para hablar directamente con el ingeniero.",
+          "Para consultar precios y costos, lo ideal es tratarlo directo con el ingeniero según lo que necesites hacer. Toca el botón de WhatsApp en la parte inferior y te atiende.",
+          "El monto varía según lo que implique el trabajo. Haz clic en el botón de WhatsApp de abajo y coméntale tu caso directamente al ingeniero."
+        ]);
+      }
+
+      if (currentTopic === "plans" && (q.includes("completo") || q.includes("todo") || q.includes("si") || q.includes("claro") || q.includes("ambos"))) {
+        currentTopic = "plans_complete";
+        return chooseUnique([
+          "Perfecto, trabajar el plano completo. Para definir los planos exactos que requiere el inmueble y revisar tiempos o costos, puedes escribirle directo al ingeniero por el botón de WhatsApp de abajo.",
+          "Entendido, un paquete completo de planos. Si quieres que el ingeniero revise los detalles y te oriente sobre el alcance, usa el botón de WhatsApp que está abajo.",
+          "De acuerdo, abarcando el plano completo. Toca el botón de WhatsApp abajo para coordinar los detalles directamente con el ingeniero."
+        ]);
+      }
+
+      if (isInspection) {
+        currentTopic = "inspection";
+        return chooseUnique([
+          "Sí, realizamos inspección de viviendas y edificaciones para detectar fallas o problemas estructurales y evaluar el estado del inmueble. Si necesitas que el ingeniero revise tu caso, puedes usar el botón de WhatsApp de abajo.",
+          "Sí, hacemos inspecciones de casas y edificios y evaluamos fallas o temas estructurales. Si quieres contarle qué está pasando, haz clic en el botón de WhatsApp abajo para hablar con él.",
+          "Sí, ese servicio está disponible. Si deseas coordinar una revisión o aclararlo con el ingeniero, usa el botón de WhatsApp de abajo."
+        ]);
+      }
+
+      if (isPlans) {
+        if (currentTopic === "plans" || currentTopic === "plans_complete") {
+          currentTopic = "plans_complete";
+          return chooseUnique([
+            "Sí, podemos ver los planos que necesite el proyecto (arquitectónicos, estructurales, distribución, modificación de existentes y fachadas, además de eléctricos y sanitarios según especialización). Para afinar detalles y costos, usa el botón de WhatsApp abajo.",
+            "Claro, trabajamos planos en AutoCAD y adecuación o actualización de planos. Si quieres revisar qué incluye para tu caso, haz clic en el botón de WhatsApp de abajo."
+          ]);
+        }
+        currentTopic = "plans";
+        return chooseUnique([
+          "Sí, elaboramos planos en AutoCAD (arquitectónicos, estructurales, de distribución, modificación de planos existentes y diseño de fachadas, además de eléctricos y sanitarios según su especialización). ¿Buscas algún plano específico o el plano completo?",
+          "Sí, hacemos planos en AutoCAD y actualización o diseño de planos y fachadas. ¿Qué tipo de plano necesitas?",
+          "Sí, contamos con elaboración y modificación de planos en AutoCAD. Cuéntame qué necesitas para el proyecto."
+        ]);
+      }
+
+      if (isRemodel) {
+        currentTopic = "remodel";
+        return chooseUnique([
+          "Sí, realizamos remodelaciones y renovaciones de casas, apartamentos, cocinas, baños, locales y oficinas, además de ampliaciones o demoliciones con evaluación técnica previa. ¿Qué espacio quieres intervenir?",
+          "Sí, trabajamos remodelaciones y renovaciones residenciales y comerciales. Si quieres darle los detalles al ingeniero, usa el botón de WhatsApp de abajo.",
+          "Sí, hacemos renovaciones y remodelaciones. Dime qué área te interesa cambiar o si prefieres hablar directo con el ingeniero por el botón de WhatsApp abajo."
+        ]);
+      }
+
+      if (isBudget) {
+        currentTopic = "budget";
+        return chooseUnique([
+          "Sí, preparamos presupuestos de construcción y remodelación, cálculo de materiales, estimación de mano de obra y control de gastos.",
+          "Sí, elaboramos presupuestos y análisis de costos para obras y remodelaciones. Si quieres revisarlo con el ingeniero, usa el botón de WhatsApp abajo."
+        ]);
+      }
+
+      if (isManagement) {
+        currentTopic = "management";
+        return chooseUnique([
+          "Sí, ofrecemos supervisión y control de obras, informes técnicos, asesoría previa a la compra de propiedades, cronogramas y gestión o permisos cuando corresponda.",
+          "Sí, contamos con supervisión, gestión de proyectos, cronogramas e informes técnicos. Si quieres hablar con el ingeniero sobre tu caso, usa el botón de WhatsApp abajo."
+        ]);
+      }
+
+      if (isModality) {
+        return chooseUnique([
+          "Atendemos en Caracas y también ofrecemos asesoría remota. ¿En qué te gustaría orientarte?",
+          "Trabajamos en la zona de Caracas y a distancia mediante asesoría remota, según lo que necesite tu proyecto."
+        ]);
+      }
+
+      if (isGeneralServices) {
+        return chooseUnique([
+          "El Ingeniero Elvis trabaja en estas 6 áreas:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Cuál te interesa o qué necesitas consultar?",
+          "Ofrecemos servicios en estas 6 áreas:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\nDime qué tienes en mente o qué duda quieres resolver."
+        ]);
+      }
+
+      if (isGreeting) {
+        return chooseUnique([
+          "¡Hola! ¿Cómo estás? Dime qué necesitas o qué servicio te gustaría consultar.",
+          "¡Hola! Qué gusto saludarte. ¿En qué te puedo ayudar hoy?",
+          "¡Hola! ¿Qué tal? Cuéntame qué proyecto o consulta tienes."
+        ]);
+      }
+
+      return chooseUnique([
+        "Ese punto en particular no figura detallado en la información que tengo aquí. Si deseas consultarlo directamente con el ingeniero, puedes usar el botón de WhatsApp que está abajo.",
+        "No tengo ese dato específico registrado aquí, pero si quieres aclararlo con el ingeniero puedes escribirle por el botón de WhatsApp de abajo."
       ]);
     }
 
@@ -423,7 +493,7 @@ Reglas:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: messageText,
-            context: SYSTEM_PROMPT_CONTEXT,
+            systemPrompt: MASTER_PROMPT,
             history: history.slice(-6)
           })
         });
@@ -437,37 +507,6 @@ Reglas:
 
         if (
           !reply ||
+          usedReplies.has(reply) ||
           reply.toLowerCase().includes("no pude procesar la consulta") ||
-          reply.toLowerCase().includes("error")
-        ) {
-          throw new Error("Fallback natural");
-        }
-
-        thinkingEl.textContent = reply;
-        history.push({ role: "user", text: messageText });
-        history.push({ role: "model", text: reply });
-      } catch (_err) {
-        const localReply = buildNaturalReply(messageText);
-        thinkingEl.textContent = localReply;
-        history.push({ role: "user", text: messageText });
-        history.push({ role: "model", text: localReply });
-      } finally {
-        sendBtn.disabled = false;
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
-    }
-
-    function handleSubmit(event) {
-      event.preventDefault();
-      const text = userInput.value.trim();
-      if (!text) return;
-      userInput.value = "";
-      askAssistant(text);
-    }
-
-    function sendQuick(text) {
-      askAssistant(text);
-    }
-  </script>
-</body>
-</html>
+          reply.toLo
