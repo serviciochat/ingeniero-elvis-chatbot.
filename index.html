@@ -259,6 +259,7 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
     const sendBtn = document.getElementById("sendBtn");
 
     function appendMessage(text, sender) {
+      if (!chatMessages) return null;
       const div = document.createElement("div");
       div.className = `msg ${sender}`;
       div.textContent = text;
@@ -390,7 +391,7 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
       if (asksCost) {
         return chooseUnique([
           "Los costos dependen del alcance, el tamaño y los detalles del proyecto. Si quieres conversar sobre tarifas o un presupuesto, usa el botón de WhatsApp de abajo para hablar directamente con el ingeniero.",
-          "Para consultar precios y costos, lo ideal es tratarlo directo con el ingeniero según lo que necesites hacer. Toca el botón de WhatsApp en la parte inferior y te atiende.",
+          "Para consultar precios y costos, lo ideal es tratarlo directo según lo que necesites hacer. Toca el botón de WhatsApp en la parte inferior y te atiende.",
           "El monto varía según lo que implique el trabajo. Haz clic en el botón de WhatsApp de abajo y coméntale tu caso directamente al ingeniero."
         ]);
       }
@@ -485,12 +486,18 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
     async function askAssistant(messageText) {
       appendMessage(messageText, "user");
       const thinkingEl = appendMessage("Pensando...", "bot");
-      sendBtn.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
+
+      let finalReply = "";
 
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             message: messageText,
             systemPrompt: MASTER_PROMPT,
@@ -498,15 +505,54 @@ Si preguntan por costos o precios, explica que dependen del alcance y detalles d
           })
         });
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const candidate = data && typeof data.reply === "string" ? data.reply.trim() : "";
+          if (
+            candidate &&
+            !usedReplies.has(candidate) &&
+            !candidate.toLowerCase().includes("no pude procesar la consulta") &&
+            !candidate.toLowerCase().includes("error")
+          ) {
+            finalReply = candidate;
+            usedReplies.add(finalReply);
+          }
         }
+      } catch (_err) {
+        finalReply = "";
+      }
 
-        const data = await res.json();
-        const reply = (data && typeof data.reply === "string") ? data.reply.trim() : "";
+      if (!finalReply) {
+        finalReply = generateConversationalReply(messageText);
+      }
 
-        if (
-          !reply ||
-          usedReplies.has(reply) ||
-          reply.toLowerCase().includes("no pude procesar la consulta") ||
-          reply.toLo
+      if (thinkingEl) {
+        thinkingEl.textContent = finalReply;
+      } else {
+        appendMessage(finalReply, "bot");
+      }
+
+      history.push({ role: "user", text: messageText });
+      history.push({ role: "model", text: finalReply });
+
+      if (sendBtn) sendBtn.disabled = false;
+      if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function handleSubmit(event) {
+      if (event) event.preventDefault();
+      if (!userInput) return;
+      const text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = "";
+      askAssistant(text);
+    }
+
+    function sendQuick(text) {
+      askAssistant(text);
+    }
+  </script>
+</body>
+</html>
