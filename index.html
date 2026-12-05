@@ -112,7 +112,7 @@
       padding: 11px 14px;
       border-radius: 14px;
       font-size: 14px;
-      line-height: 1.48;
+      line-height: 1.5;
       white-space: pre-line;
       word-wrap: break-word;
     }
@@ -130,18 +130,6 @@
       background: #1e3a8a;
       color: #ffffff;
       border-bottom-right-radius: 4px;
-    }
-
-    .msg a {
-      display: inline-block;
-      margin-top: 10px;
-      background: #16a34a;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 13px;
     }
 
     .chat-input-area {
@@ -221,13 +209,13 @@
 
     <div class="quick-actions">
       <button class="quick-btn" type="button" onclick="sendQuick('¿Qué servicios ofreces?')">Servicios</button>
-      <button class="quick-btn" type="button" onclick="sendQuick('¿Cuáles son los costos?')">Costos</button>
-      <button class="quick-btn" type="button" onclick="sendQuick('¿Cuál es la modalidad de atención?')">Modalidad</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('¿Cómo consulto los costos?')">Costos</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('¿Cómo trabajan, en Caracas o a distancia?')">Modalidad</button>
       <button class="quick-btn" type="button" onclick="sendQuick('Quiero hablar con el ingeniero')">Hablar con el ingeniero</button>
     </div>
 
     <div class="chat-messages" id="chatMessages">
-      <div class="msg bot">Hola, soy el asistente virtual del Ingeniero Elvis (Ingeniero Civil). Atendemos en Caracas y mediante asesoría remota. ¿En qué servicio te puedo orientar hoy?</div>
+      <div class="msg bot">¡Hola! Soy el asistente del Ingeniero Elvis. Trabajamos en Caracas y también por asesoría remota. ¿En qué te puedo ayudar hoy?</div>
     </div>
 
     <form class="chat-input-area" id="chatForm" onsubmit="handleSubmit(event)">
@@ -249,96 +237,34 @@
 
   <script>
     const WORKER_URL = "https://ingeniero-elvis-chatbot.norbidatasolucion.workers.dev";
-    const WHATSAPP_URL = "https://wa.me/201096137972";
 
-    const SPECIFIC_SERVICES = [
-      {
-        keys: ["autocad", "cad"],
-        reply: "Sí, elaboramos planos en AutoCAD. Si deseas consultar detalles o hablar con el ingeniero, indícalo y te conectamos por WhatsApp."
-      },
-      {
-        keys: ["inspeccion de casa", "inspeccion de viviendas", "inspeccion de edificios", "inspeccione el problema", "inspecciona el problema", "detectar falla", "problemas estructurales", "evaluacion del estado", "inspeccion"],
-        reply: "Sí, se hace inspección de viviendas o edificios y detección de fallas o problemas estructurales. Si deseas coordinar o hablar con el ingeniero, indícalo y te damos el acceso a WhatsApp."
-      },
-      {
-        keys: ["plano arquitectonico", "planos arquitectonicos", "arquitectonico"],
-        reply: "Sí, realizamos planos arquitectónicos."
-      },
-      {
-        keys: ["distribucion de espacios", "distribucion"],
-        reply: "Sí, elaboramos planos de distribución de espacios y modificación de habitaciones."
-      },
-      {
-        keys: ["plano estructural", "planos estructurales", "estructural"],
-        reply: "Sí, hacemos planos estructurales."
-      },
-      {
-        keys: ["electrico", "electricos", "sanitario", "sanitarios"],
-        reply: "Sí, elaboramos planos eléctricos y sanitarios, según su especialización."
-      },
-      {
-        keys: ["modificar plano", "modificacion de planos", "actualizar planos", "planos existentes"],
-        reply: "Sí, realizamos modificación y actualización de planos existentes."
-      },
-      {
-        keys: ["fachada", "fachadas"],
-        reply: "Sí, hacemos diseño y renovación de fachadas."
-      },
-      {
-        keys: ["remodelacion", "remodelaciones", "renovar", "renovaciones", "cocina", "cocinas", "bano", "banos", "local comercial", "oficina", "oficinas", "ampliacion", "interiores"],
-        reply: "Sí, realizamos remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales, oficinas, ampliaciones e interiores)."
-      },
-      {
-        keys: ["demolicion", "demoler", "reconstruccion"],
-        reply: "Sí, hacemos demolición y reconstrucción de espacios con evaluación técnica previa."
-      },
-      {
-        keys: ["supervision de obra", "supervision de obras", "supervisar", "control de obra", "direccion de proyectos", "avance de construccion", "contratistas"],
-        reply: "Sí, ofrecemos supervisión, administración, control y dirección de obras y proyectos de construcción."
-      },
-      {
-        keys: ["presupuesto", "presupuestos", "cantidades de materiales", "mano de obra", "control de gastos", "analisis de costos"],
-        reply: "Sí, elaboramos presupuestos de construcción y remodelaciones, cálculo de materiales, mano de obra y control de gastos."
-      },
-      {
-        keys: ["informe tecnico", "informes tecnicos", "comprar una propiedad", "factibilidad", "permisos de construccion"],
-        reply: "Sí, brindamos informes técnicos, asesoramiento antes de comprar una propiedad, estudios de factibilidad y asesoría en permisos y documentación."
-      },
-      {
-        keys: ["permiso", "permisos", "tramitacion", "cronograma", "cronogramas", "contratos", "gestion de proyectos"],
-        reply: "Sí, realizamos gestión de documentación, tramitación de permisos (cuando esté autorizado), cronogramas y gestión de proyectos."
-      }
-    ];
+    const SYSTEM_PROMPT_CONTEXT = `
+Eres el asistente virtual del Ingeniero Elvis (Ingeniero Civil).
+Atiendes en Caracas y también mediante asesoría remota.
+Habla de forma natural, cercana y humana, como un asistente real de oficina, evitando respuestas secas o repetitivas.
 
-    const ALL_SIX_AREAS =
-      "Estos son los servicios que ofrecemos:\n" +
-      "1. Diseño y planos\n" +
-      "2. Remodelaciones y renovaciones\n" +
-      "3. Construcción y supervisión\n" +
-      "4. Presupuestos y gestión económica\n" +
-      "5. Servicios técnicos y asesoramiento\n" +
-      "6. Gestiones y administración\n\n" +
-      "¿Sobre cuál de estas 6 áreas deseas más información?";
+Reglas:
+- Si preguntan por un servicio específico, responde claramente si se realiza o no según estas 6 áreas:
+  1. Diseño y planos (planos en AutoCAD, arquitectónicos, distribución de espacios, estructurales, eléctricos y sanitarios según especialización, modificación/actualización de planos existentes, diseño de fachadas).
+  2. Remodelaciones y renovaciones (casas, apartamentos, cocinas, baños, locales comerciales, oficinas/empresas, ampliaciones, modificación de habitaciones/distribución, fachadas, diseño e interiores, demolición y reconstrucción con evaluación técnica previa, modernización de edificios).
+  3. Construcción y supervisión (supervisión de obras, administración y control, dirección de proyectos, control de calidad de materiales, seguimiento de avance, coordinación de trabajadores y contratistas, inspecciones técnicas).
+  4. Presupuestos y gestión económica (presupuestos de construcción y remodelaciones, cálculo de cantidades de materiales, costos de mano de obra, comparación de ofertas de contratistas, control de gastos, análisis de costos).
+  5. Servicios técnicos y asesoramiento (informes técnicos, inspección de viviendas y edificios, evaluación del estado de construcciones, detección de problemas estructurales, asesoramiento antes de comprar propiedad, asesoramiento para remodelaciones, estudios de factibilidad, asesoramiento en permisos y documentación).
+  6. Gestiones y administración (gestión de documentación de proyectos, tramitación de permisos cuando esté autorizado, coordinación con arquitectos y contratistas, preparación de contratos y documentación técnica, cronogramas de trabajo, gestión de proyectos).
+- Si preguntan por costos, precios o cuánto cobra: indícale con amabilidad que los costos dependen del alcance del proyecto y que lo mejor es conversarlo directamente con el ingeniero usando el botón de WhatsApp que aparece abajo.
+- Si preguntan qué servicios hacen en general: menciona las 6 áreas de forma clara y pregunta cuál le interesa.
+- No inventes datos ni incluyas enlaces ni botones dentro del texto.
+`.trim();
 
     const history = [];
     const chatMessages = document.getElementById("chatMessages");
     const userInput = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    function appendMessage(text, sender, includeWaLink = false) {
+    function appendMessage(text, sender) {
       const div = document.createElement("div");
       div.className = `msg ${sender}`;
       div.textContent = text;
-
-      if (sender === "bot" && includeWaLink) {
-        const link = document.createElement("a");
-        link.href = WHATSAPP_URL;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Ir a WhatsApp";
-        div.appendChild(link);
-      }
-
       chatMessages.appendChild(div);
       chatMessages.scrollTop = chatMessages.scrollHeight;
       return div;
@@ -351,29 +277,12 @@
         .replace(/[\u0300-\u036f]/g, "");
     }
 
-    function isTalkToEngineerRequest(q) {
-      return (
-        q.includes("hablar con") ||
-        q.includes("hablar el ingeniero") ||
-        q.includes("hablar ingeniero") ||
-        q.includes("comunicarme con") ||
-        q.includes("contactar al ingeniero") ||
-        q.includes("contactar ingeniero") ||
-        q.includes("confirmar") ||
-        q.includes("whatsapp") ||
-        q.includes("agendar")
-      );
+    function pickVariant(options) {
+      return options[Math.floor(Math.random() * options.length)];
     }
 
-    function buildSmartReply(rawMessage) {
+    function buildNaturalReply(rawMessage) {
       const q = normalizeText(rawMessage).trim();
-
-      if (isTalkToEngineerRequest(q)) {
-        return {
-          text: "Perfecto, puedes hablar directamente con el ingeniero por WhatsApp para tratar tu consulta y los costos. Toca el botón de abajo para ir a WhatsApp.",
-          wa: true
-        };
-      }
 
       const asksCost =
         q.includes("costo") ||
@@ -382,76 +291,130 @@
         q.includes("precios") ||
         q.includes("tarifa") ||
         q.includes("cuanto cobra") ||
-        q.includes("cuanto cuesta");
+        q.includes("cuanto cobras") ||
+        q.includes("cuanto cuesta") ||
+        q.includes("cobran");
+
+      const talksAboutHouseOrPlans =
+        q.includes("plano") ||
+        q.includes("planos") ||
+        q.includes("autocad") ||
+        q.includes("casa") ||
+        q.includes("vivienda") ||
+        q.includes("remodel") ||
+        q.includes("inspecc") ||
+        q.includes("falla") ||
+        q.includes("presupuesto") ||
+        q.includes("obra") ||
+        q.includes("permiso") ||
+        q.includes("fachada") ||
+        q.includes("estructura");
+
+      if (asksCost && talksAboutHouseOrPlans) {
+        return pickVariant([
+          "Sí, trabajamos ese tipo de proyectos y planos. Como cada caso varía según el tamaño y los detalles, lo ideal es que le escribas directo al ingeniero por el botón de WhatsApp de abajo para darte un presupuesto acertado.",
+          "Claro que sí, podemos ayudarte con eso. Para revisar los detalles de tu caso y darte un costo exacto, haz clic en el botón de WhatsApp que está abajo y habla directo con el ingeniero."
+        ]);
+      }
 
       if (asksCost) {
-        return {
-          text: "Para consultar costos, comuníquese directamente con el ingeniero para obtener más información.",
-          wa: false
-        };
+        return pickVariant([
+          "Los costos dependen del tipo de trabajo, el tamaño y lo que necesites revisar. Si quieres conversar sobre tarifas o un presupuesto, usa el botón de WhatsApp de abajo para hablar directamente con el ingeniero.",
+          "Para consultar precios y costos, lo mejor es tratarlo directo con el ingeniero según lo que necesites hacer. Toca el botón de WhatsApp en la parte inferior y te atiende."
+        ]);
       }
 
-      const asksModality =
-        q.includes("modalidad") ||
-        q.includes("donde atienden") ||
-        q.includes("ubicacion") ||
-        q.includes("caracas") ||
-        q.includes("remota") ||
-        q.includes("remoto");
-
-      if (asksModality) {
-        return {
-          text: "Atendemos en Caracas y también mediante asesoría remota.",
-          wa: false
-        };
+      if (
+        q.includes("hablar con") ||
+        q.includes("hablar el ingeniero") ||
+        q.includes("comunicarme") ||
+        q.includes("contactar") ||
+        q.includes("confirmar") ||
+        q.includes("whatsapp")
+      ) {
+        return pickVariant([
+          "Claro, puedes comunicarte directamente con el ingeniero usando el botón de WhatsApp que está en la barra de abajo.",
+          "Perfecto, si deseas hablar con el ingeniero o confirmar algún servicio, haz clic en el botón de WhatsApp abajo y te conectas directo."
+        ]);
       }
 
-      for (const entry of SPECIFIC_SERVICES) {
-        if (entry.keys.some((k) => q.includes(k))) {
-          return {
-            text: entry.reply,
-            wa: false
-          };
-        }
+      if (q.includes("inspecc") || q.includes("falla") || q.includes("grieta") || q.includes("humedad") || q.includes("estructural")) {
+        return pickVariant([
+          "Sí, realizamos inspección de viviendas y edificaciones para detectar fallas o problemas estructurales y evaluar el estado del inmueble. Si necesitas que el ingeniero revise tu caso, puedes escribirle por el botón de WhatsApp de abajo.",
+          "Sí, hacemos inspecciones de casas y edificios y evaluamos fallas o temas estructurales. Si quieres contarle qué está pasando en tu vivienda, usa el botón de WhatsApp abajo para hablar con él."
+        ]);
       }
 
-      const asksAllServices =
-        q.includes("que servicio") ||
-        q.includes("que servicios") ||
-        q.includes("servicios") ||
-        q.includes("ofreces") ||
+      if (q.includes("autocad") || q.includes("plano") || q.includes("planos") || q.includes("fachada") || q.includes("distribucion")) {
+        return pickVariant([
+          "Sí, elaboramos planos en AutoCAD (arquitectónicos, estructurales, de distribución, modificación de planos existentes y diseño de fachadas, además de eléctricos y sanitarios según su especialización). ¿Qué tipo de plano necesitas?",
+          "Sí, hacemos planos en AutoCAD y actualización o diseño de planos y fachadas. Cuéntame un poco qué necesitas o escríbele directo al ingeniero por el botón de WhatsApp de abajo."
+        ]);
+      }
+
+      if (q.includes("remodel") || q.includes("renova") || q.includes("cocina") || q.includes("bano") || q.includes("ampliacion") || q.includes("demolicion")) {
+        return pickVariant([
+          "Sí, hacemos remodelaciones y renovaciones de casas, apartamentos, cocinas, baños, locales y oficinas, además de ampliaciones o demoliciones con evaluación técnica previa. ¿Qué espacio quieres cambiar?",
+          "Sí, trabajamos remodelaciones y renovaciones tanto residenciales como comerciales. Si quieres darle los detalles al ingeniero, puedes usar el botón de WhatsApp de abajo."
+        ]);
+      }
+
+      if (q.includes("presupuesto") || q.includes("materiales") || q.includes("mano de obra") || q.includes("gastos")) {
+        return pickVariant([
+          "Sí, preparamos presupuestos de construcción y remodelación, cálculo de materiales, estimación de mano de obra y control de gastos.",
+          "Sí, elaboramos presupuestos y análisis de costos para obras y remodelaciones."
+        ]);
+      }
+
+      if (q.includes("supervis") || q.includes("obra") || q.includes("contratista") || q.includes("permiso") || q.includes("cronograma") || q.includes("informe")) {
+        return pickVariant([
+          "Sí, ofrecemos supervisión y control de obras, informes técnicos, asesoría previa a la compra de propiedades, cronogramas y gestión o permisos cuando corresponda.",
+          "Sí, contamos con esos servicios técnicos y de gestión de obra. Si quieres revisar un caso puntual, puedes hablar con el ingeniero por el botón de WhatsApp de abajo."
+        ]);
+      }
+
+      if (q.includes("modalidad") || q.includes("donde") || q.includes("caracas") || q.includes("remota") || q.includes("remoto") || q.includes("distancia")) {
+        return pickVariant([
+          "Atendemos en Caracas y también ofrecemos asesoría remota. ¿En qué área te gustaría orientarte?",
+          "Trabajamos en la zona de Caracas y a distancia mediante asesoría remota, según lo que requiera tu proyecto."
+        ]);
+      }
+
+      if (
+        q.includes("servicio") ||
         q.includes("ofrece") ||
         q.includes("hacen") ||
-        q === "1" ||
-        q === "2" ||
-        q === "3" ||
-        q === "4" ||
-        q === "5" ||
-        q === "6";
-
-      if (asksAllServices) {
-        return {
-          text: ALL_SIX_AREAS,
-          wa: false
-        };
+        q.includes("ayuda") ||
+        q.includes("info")
+      ) {
+        return (
+          "El Ingeniero Elvis ofrece servicios en estas 6 áreas:\n" +
+          "1. Diseño y planos\n" +
+          "2. Remodelaciones y renovaciones\n" +
+          "3. Construcción y supervisión\n" +
+          "4. Presupuestos y gestión económica\n" +
+          "5. Servicios técnicos y asesoramiento\n" +
+          "6. Gestiones y administración\n\n" +
+          "¿Cuál de estas áreas te interesa o qué necesitas consultar?"
+        );
       }
 
       if (q === "hola" || q === "buenas" || q.includes("buenos dias") || q.includes("buenas tardes") || q.includes("buenas noches")) {
-        return {
-          text: "Hola, ¿en qué servicio te puedo orientar hoy?",
-          wa: false
-        };
+        return pickVariant([
+          "¡Hola! ¿Cómo estás? Dime qué necesitas o qué servicio te gustaría consultar.",
+          "¡Hola! Qué gusto saludarte. ¿En qué te puedo orientar hoy sobre planos, remodelaciones, inspecciones o presupuestos?"
+        ]);
       }
 
-      return {
-        text: "No cuento con ese servicio o dato dentro de la información oficial disponible.",
-        wa: false
-      };
+      return pickVariant([
+        "Ese punto en particular no aparece detallado en la información que tengo aquí. Si deseas consultarlo directamente con el ingeniero, puedes usar el botón de WhatsApp que está abajo.",
+        "No tengo ese dato específico registrado aquí, pero si quieres aclararlo con el ingeniero puedes escribirle directamente por el botón de WhatsApp de abajo."
+      ]);
     }
 
     async function askAssistant(messageText) {
       appendMessage(messageText, "user");
-      const thinkingEl = appendMessage("Escribiendo respuesta...", "bot");
+      const thinkingEl = appendMessage("Pensando...", "bot");
       sendBtn.disabled = true;
 
       try {
@@ -460,6 +423,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: messageText,
+            context: SYSTEM_PROMPT_CONTEXT,
             history: history.slice(-6)
           })
         });
@@ -476,35 +440,17 @@
           reply.toLowerCase().includes("no pude procesar la consulta") ||
           reply.toLowerCase().includes("error")
         ) {
-          throw new Error("Fallback local");
+          throw new Error("Fallback natural");
         }
 
-        const showWa = isTalkToEngineerRequest(normalizeText(messageText)) || normalizeText(reply).includes("whatsapp");
         thinkingEl.textContent = reply;
-        if (showWa) {
-          const link = document.createElement("a");
-          link.href = WHATSAPP_URL;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Ir a WhatsApp";
-          thinkingEl.appendChild(link);
-        }
-
         history.push({ role: "user", text: messageText });
         history.push({ role: "model", text: reply });
       } catch (_err) {
-        const local = buildSmartReply(messageText);
-        thinkingEl.textContent = local.text;
-        if (local.wa) {
-          const link = document.createElement("a");
-          link.href = WHATSAPP_URL;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Ir a WhatsApp";
-          thinkingEl.appendChild(link);
-        }
+        const localReply = buildNaturalReply(messageText);
+        thinkingEl.textContent = localReply;
         history.push({ role: "user", text: messageText });
-        history.push({ role: "model", text: local.text });
+        history.push({ role: "model", text: localReply });
       } finally {
         sendBtn.disabled = false;
         chatMessages.scrollTop = chatMessages.scrollHeight;
