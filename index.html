@@ -3,24 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ingeniero Elvis | Ingeniería Civil y Asesoría Técnica</title>
+  <title>Ingeniero Elvis — Asistente Virtual</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #ffffff;
-      --surface: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #1e3a8a;
-      --primary-dark: #172554;
-      --accent: #0284c7;
-      --border: #e2e8f0;
-      --wa: #16a34a;
-      --wa-dark: #15803d;
-      --bot-bubble: #f1f5f9;
-      --user-bubble: #1e3a8a;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -29,110 +13,105 @@
     }
 
     body {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      min-height: 100vh;
+      background: #eef2f7;
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
+      min-height: 100vh;
       padding: 12px;
-      color: var(--text);
     }
 
     .chat-container {
       width: 100%;
-      max-width: 470px;
-      height: 85vh;
+      max-width: 460px;
+      height: 88vh;
       max-height: 760px;
-      background: var(--card);
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .chat-header {
-      background: var(--primary);
+      background: #1e3a8a;
       color: #ffffff;
-      padding: 15px 18px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .brand-badge {
+    .avatar {
       width: 42px;
       height: 42px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      background: #3b82f6;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
       font-size: 14px;
+      letter-spacing: 0.5px;
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 15px;
+    .header-info h1 {
+      font-size: 16px;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
-    .brand-subtitle {
+    .header-info p {
       font-size: 12px;
-      color: #dbeafe;
+      opacity: 0.9;
       margin-top: 2px;
     }
 
-    .quick-topics {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
+    .quick-actions {
       display: flex;
-      gap: 7px;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
       overflow-x: auto;
-      scrollbar-width: none;
+      white-space: nowrap;
     }
 
-    .quick-topics::-webkit-scrollbar {
-      display: none;
-    }
-
-    .topic-btn {
+    .quick-btn {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: var(--text);
-      padding: 6px 10px;
+      color: #1e293b;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 500;
-      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .topic-btn:hover {
-      border-color: var(--accent);
-      color: var(--primary);
+    .quick-btn:hover {
       background: #eff6ff;
+      border-color: #3b82f6;
+      color: #1d4ed8;
     }
 
     .chat-messages {
       flex: 1;
-      padding: 15px;
+      padding: 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background: #ffffff;
+      background: #f1f5f9;
     }
 
     .msg {
-      max-width: 88%;
-      padding: 11px 14px;
+      max-width: 85%;
+      padding: 10px 13px;
       border-radius: 14px;
-      font-size: 13.5px;
+      font-size: 14px;
       line-height: 1.45;
       white-space: pre-line;
       word-wrap: break-word;
@@ -140,270 +119,396 @@
 
     .msg.bot {
       align-self: flex-start;
-      background: var(--bot-bubble);
-      color: var(--text);
+      background: #ffffff;
+      color: #0f172a;
       border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
     .msg.user {
       align-self: flex-end;
-      background: var(--user-bubble);
+      background: #1e3a8a;
       color: #ffffff;
       border-bottom-right-radius: 4px;
     }
 
-    .confirm-box {
-      align-self: flex-start;
-      max-width: 90%;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: #14532d;
-      line-height: 1.45;
-    }
-
-    .confirm-box p {
-      margin-bottom: 10px;
-    }
-
-    .btn-wa-inline {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--wa);
+    .msg a {
+      display: inline-block;
+      margin-top: 8px;
+      background: #16a34a;
       color: #ffffff;
       text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
       font-weight: 600;
       font-size: 13px;
-      padding: 8px 14px;
-      border-radius: 10px;
-    }
-
-    .btn-wa-inline:hover {
-      background: var(--wa-dark);
     }
 
     .chat-input-area {
-      border-top: 1px solid var(--border);
       padding: 10px 12px;
       background: #ffffff;
+      border-top: 1px solid #e2e8f0;
       display: flex;
       gap: 8px;
-      align-items: center;
     }
 
-    .chat-input {
+    .chat-input-area input {
       flex: 1;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
       outline: none;
-      color: var(--text);
     }
 
-    .chat-input:focus {
-      border-color: var(--accent);
+    .chat-input-area input:focus {
+      border-color: #1e3a8a;
     }
 
-    .btn-send {
-      background: var(--primary);
+    .send-btn {
+      background: #1e3a8a;
       color: #ffffff;
       border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 0 16px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-send:hover {
-      background: var(--primary-dark);
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
-    .chat-footer-wa {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+    .chat-footer {
       padding: 10px 14px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .footer-note {
+    .chat-footer span {
       font-size: 11.5px;
-      color: var(--muted);
+      color: #475569;
       line-height: 1.3;
     }
 
-    .btn-wa-footer {
-      background: var(--wa);
+    .wa-btn {
+      background: #16a34a;
       color: #ffffff;
       text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 9px;
       font-size: 12.5px;
-      font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 10px;
+      font-weight: 700;
       white-space: nowrap;
-    }
-
-    .btn-wa-footer:hover {
-      background: var(--wa-dark);
     }
   </style>
 </head>
 <body>
   <div class="chat-container">
-    <header class="chat-header">
-      <div class="brand-badge">ELV</div>
-      <div>
-        <div class="brand-title">Ingeniero Elvis</div>
-        <div class="brand-subtitle">Ing. Civil · Caracas y Asesoría Remota</div>
+    <div class="chat-header">
+      <div class="avatar">ELV</div>
+      <div class="header-info">
+        <h1>Ingeniero Elvis</h1>
+        <p>Ing. Civil · Caracas y Asesoría Remota</p>
       </div>
-    </header>
-
-    <div class="quick-topics">
-      <button class="topic-btn" type="button" data-q="¿Qué servicios ofrece?">Servicios</button>
-      <button class="topic-btn" type="button" data-q="¿Cómo consultar costos?">Costos</button>
-      <button class="topic-btn" type="button" data-q="¿Cuál es su modalidad de trabajo?">Modalidad</button>
-      <button class="topic-btn" type="button" data-q="Confirmo y quiero hablar con el ingeniero">Confirmar servicio</button>
     </div>
 
-    <main class="chat-messages" id="chatMessages"></main>
+    <div class="quick-actions">
+      <button class="quick-btn" type="button" onclick="sendQuick('¿Qué servicios ofreces?')">Servicios</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('¿Cuáles son los costos?')">Costos</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('¿Cuál es la modalidad de atención?')">Modalidad</button>
+      <button class="quick-btn" type="button" onclick="sendQuick('Quiero confirmar un servicio por WhatsApp')">Confirmar servicio</button>
+    </div>
 
-    <form class="chat-input-area" id="chatForm">
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">Hola, soy el asistente virtual del Ingeniero Elvis (Ingeniero Civil). Atendemos en Caracas y mediante asesoría remota. ¿En qué servicio te puedo orientar hoy?</div>
+    </div>
+
+    <form class="chat-input-area" id="chatForm" onsubmit="handleSubmit(event)">
       <input
         type="text"
-        class="chat-input"
         id="userInput"
-        placeholder="Escribe tu consulta o servicio de interés..."
+        placeholder="Escribe tu consulta o servicio de interés"
         autocomplete="off"
         required
       />
-      <button type="submit" class="btn-send">Enviar</button>
+      <button class="send-btn" type="submit" id="sendBtn">Enviar</button>
     </form>
 
-    <footer class="chat-footer-wa">
-      <div class="footer-note">Para confirmar un servicio o consultar costos directamente</div>
-      <a class="btn-wa-footer" id="footerWaLink" href="#" target="_blank" rel="noopener noreferrer">
-        Ir a WhatsApp
-      </a>
-    </footer>
+    <div class="chat-footer">
+      <span>Para confirmar un servicio o consultar costos directamente</span>
+      <a class="wa-btn" href="https://wa.me/201096137972" target="_blank" rel="noopener noreferrer">Ir a WhatsApp</a>
+    </div>
   </div>
 
   <script>
     const WORKER_URL = "https://ingeniero-elvis-chatbot.norbidatasolucion.workers.dev";
-    const WHATSAPP_NUMBER = "201096137972";
-    const ENGINEER_NAME = "Ingeniero Elvis";
+    const WHATSAPP_URL = "https://wa.me/201096137972";
 
+    const SERVICIOS = {
+      1: {
+        titulo: "1. Diseño y planos",
+        items: [
+          "Elaboración de planos en AutoCAD",
+          "Planos arquitectónicos",
+          "Planos de distribución de espacios",
+          "Planos estructurales",
+          "Planos eléctricos y sanitarios, según su especialización",
+          "Modificación y actualización de planos existentes",
+          "Diseño de fachadas"
+        ]
+      },
+      2: {
+        titulo: "2. Remodelaciones y renovaciones",
+        items: [
+          "Remodelación de casas y apartamentos",
+          "Remodelación de cocinas y baños",
+          "Remodelación de tiendas y locales comerciales",
+          "Renovación de oficinas y empresas",
+          "Ampliación de viviendas",
+          "Modificación de habitaciones y distribución de espacios",
+          "Renovación de fachadas",
+          "Diseño y renovación de interiores",
+          "Demolición y reconstrucción de espacios, con evaluación técnica previa",
+          "Modernización de edificios"
+        ]
+      },
+      3: {
+        titulo: "3. Construcción y supervisión",
+        items: [
+          "Supervisión de obras",
+          "Administración y control de obras",
+          "Dirección de proyectos de construcción",
+          "Control de calidad de materiales",
+          "Seguimiento del avance de construcción",
+          "Coordinación de trabajadores y contratistas",
+          "Inspecciones técnicas"
+        ]
+      },
+      4: {
+        titulo: "4. Presupuestos y gestión económica",
+        items: [
+          "Elaboración de presupuestos de construcción",
+          "Presupuestos de remodelaciones",
+          "Cálculo de cantidades de materiales",
+          "Cálculo de costos de mano de obra",
+          "Comparación de ofertas de contratistas",
+          "Control de gastos de construcción",
+          "Análisis de costos de proyectos"
+        ]
+      },
+      5: {
+        titulo: "5. Servicios técnicos y asesoramiento",
+        items: [
+          "Informes técnicos",
+          "Inspección de viviendas y edificios",
+          "Evaluación del estado de construcciones",
+          "Detección de problemas estructurales",
+          "Asesoramiento antes de comprar una propiedad",
+          "Asesoramiento para remodelaciones",
+          "Estudios de factibilidad",
+          "Asesoramiento en permisos de construcción y documentación"
+        ]
+      },
+      6: {
+        titulo: "6. Gestiones y administración",
+        items: [
+          "Gestión de documentación de proyectos",
+          "Tramitación de permisos, cuando esté autorizado",
+          "Coordinación con arquitectos y contratistas",
+          "Preparación de contratos y documentación técnica",
+          "Elaboración de cronogramas de trabajo",
+          "Gestión de proyectos de construcción"
+        ]
+      }
+    };
+
+    const history = [];
     const chatMessages = document.getElementById("chatMessages");
-    const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
-    const footerWaLink = document.getElementById("footerWaLink");
-    const conversationHistory = [];
+    const sendBtn = document.getElementById("sendBtn");
 
-    function buildWhatsAppUrl(customText = "") {
-      const msg =
-        customText ||
-        `Hola ${ENGINEER_NAME}, vengo desde el asistente web y deseo más información para confirmar un servicio.`;
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-    }
-
-    footerWaLink.href = buildWhatsAppUrl();
-
-    function appendMessage(text, sender = "bot") {
+    function appendMessage(text, sender, includeWaLink = false) {
       const div = document.createElement("div");
       div.className = `msg ${sender}`;
       div.textContent = text;
+
+      if (sender === "bot" && includeWaLink) {
+        const link = document.createElement("a");
+        link.href = WHATSAPP_URL;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+        div.appendChild(link);
+      }
+
       chatMessages.appendChild(div);
       chatMessages.scrollTop = chatMessages.scrollHeight;
       return div;
     }
 
-    function appendConfirmCard(contextNote = "") {
-      const box = document.createElement("div");
-      box.className = "confirm-box";
-
-      const p = document.createElement("p");
-      p.textContent =
-        "Confírmame y te dirijo a WhatsApp: toca el botón de abajo para abrir el chat directo con el Ingeniero Elvis.";
-
-      const waMsg = contextNote
-        ? `Hola ${ENGINEER_NAME}, confírmame por favor. Quiero coordinar/consultar sobre: ${contextNote}.`
-        : `Hola ${ENGINEER_NAME}, confírmame por favor para coordinar mi servicio de ingeniería civil.`;
-
-      const link = document.createElement("a");
-      link.className = "btn-wa-inline";
-      link.href = buildWhatsAppUrl(waMsg);
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Confirmar y abrir WhatsApp";
-
-      box.appendChild(p);
-      box.appendChild(link);
-      chatMessages.appendChild(box);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
-    async function handleUserMessage(text) {
-      const clean = text.trim();
-      if (!clean) return;
+    function buildLocalSmartReply(rawMessage) {
+      const q = normalizeText(rawMessage);
+      const wantsWhatsapp =
+        q.includes("whatsapp") ||
+        q.includes("confirmar") ||
+        q.includes("agendar") ||
+        q.includes("contactar") ||
+        q.includes("hablar con el ingeniero") ||
+        q.includes("ir a whatsapp");
 
-      appendMessage(clean, "user");
-      const loadingMsg = appendMessage("Escribiendo...", "bot");
+      if (wantsWhatsapp) {
+        return {
+          text: "Para confirmar el servicio o coordinar directamente, utiliza el botón de WhatsApp para comunicarte con el Ingeniero Elvis.",
+          wa: true
+        };
+      }
+
+      if (q.includes("costo") || q.includes("precio") || q.includes("tarifa") || q.includes("cuanto cobra") || q.includes("presupuesto precio")) {
+        return {
+          text: "Para consultar costos, comuníquese directamente con el ingeniero para obtener más información.",
+          wa: false
+        };
+      }
+
+      if (q.includes("modalidad") || q.includes("donde") || q.includes("ubicacion") || q.includes("caracas") || q.includes("remota") || q.includes("remoto")) {
+        return {
+          text: "Atendemos en la zona de Caracas y también mediante asesoría remota.\n\nLas 6 áreas principales son:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
+          wa: false
+        };
+      }
+
+      const matches = [];
+      for (const [num, cat] of Object.entries(SERVICIOS)) {
+        const titleNorm = normalizeText(cat.titulo);
+        const itemsNorm = cat.items.map(normalizeText);
+        if (
+          q === num ||
+          q.includes(`area ${num}`) ||
+          q.includes(`servicio ${num}`) ||
+          q.includes(`punto ${num}`) ||
+          titleNorm.split(" ").some((w) => w.length > 4 && q.includes(w)) ||
+          itemsNorm.some((item) => q.split(/\s+/).some((w) => w.length > 4 && item.includes(w)))
+        ) {
+          matches.push(cat);
+        }
+      }
+
+      if (matches.length === 1) {
+        const cat = matches[0];
+        const lista = cat.items.map((i) => `• ${i}`).join("\n");
+        return {
+          text: `${cat.titulo}\n\nIncluye:\n${lista}\n\nAtendemos en Caracas y mediante asesoría remota. ¿Deseas confirmar este servicio o consultar otra de las 6 áreas?`,
+          wa: false
+        };
+      }
+
+      if (
+        q.includes("servicio") ||
+        q.includes("ofrece") ||
+        q.includes("hacen") ||
+        q.includes("hola") ||
+        q.includes("ayuda") ||
+        q.includes("info")
+      ) {
+        return {
+          text: "1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
+          wa: false
+        };
+      }
+
+      return {
+        text: "No cuento con ese dato exacto dentro de la información oficial disponible.\n\nLas 6 áreas de servicio del Ingeniero Elvis son:\n1. Diseño y planos\n2. Remodelaciones y renovaciones\n3. Construcción y supervisión\n4. Presupuestos y gestión económica\n5. Servicios técnicos y asesoramiento\n6. Gestiones y administración\n\n¿Sobre cuál de estas 6 áreas deseas más información o deseas confirmar el servicio?",
+        wa: false
+      };
+    }
+
+    async function askAssistant(messageText) {
+      appendMessage(messageText, "user");
+      const thinkingEl = appendMessage("Escribiendo respuesta...", "bot");
+      sendBtn.disabled = true;
 
       try {
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: clean,
-            history: conversationHistory
+            message: messageText,
+            history: history.slice(-6)
           })
         });
 
-        const data = await res.json();
-        const reply = data.reply || "No pude procesar la consulta en este momento. Intenta de nuevo.";
-        loadingMsg.textContent = reply;
-
-        conversationHistory.push({ role: "user", text: clean });
-        conversationHistory.push({ role: "model", text: reply });
-
-        const lower = clean.toLowerCase();
-        if (
-          lower.includes("confirmo") ||
-          lower.includes("whatsapp") ||
-          lower.includes("contrat") ||
-          lower.includes("agendar") ||
-          lower.includes("hablar con el ingeniero")
-        ) {
-          appendConfirmCard(clean);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
-      } catch (err) {
-        loadingMsg.textContent = "Error al conectar con el asistente. Intenta de nuevo.";
+
+        const data = await res.json();
+        const reply = (data && typeof data.reply === "string") ? data.reply.trim() : "";
+
+        if (
+          !reply ||
+          reply.toLowerCase().includes("no pude procesar la consulta") ||
+          reply.toLowerCase().includes("error")
+        ) {
+          throw new Error("Fallback local");
+        }
+
+        const showWa = normalizeText(reply).includes("whatsapp") || normalizeText(messageText).includes("whatsapp");
+        thinkingEl.textContent = reply;
+        if (showWa) {
+          const link = document.createElement("a");
+          link.href = WHATSAPP_URL;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+          thinkingEl.appendChild(link);
+        }
+
+        history.push({ role: "user", text: messageText });
+        history.push({ role: "model", text: reply });
+      } catch (_err) {
+        const local = buildLocalSmartReply(messageText);
+        thinkingEl.textContent = local.text;
+        if (local.wa) {
+          const link = document.createElement("a");
+          link.href = WHATSAPP_URL;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Abrir WhatsApp del Ingeniero Elvis";
+          thinkingEl.appendChild(link);
+        }
+        history.push({ role: "user", text: messageText });
+        history.push({ role: "model", text: local.text });
+      } finally {
+        sendBtn.disabled = false;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
       }
     }
 
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = userInput.value;
+    function handleSubmit(event) {
+      event.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
       userInput.value = "";
-      handleUserMessage(val);
-    });
+      askAssistant(text);
+    }
 
-    document.querySelectorAll(".topic-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        handleUserMessage(btn.dataset.q);
-      });
-    });
-
-    appendMessage(
-      `Hola, soy el asistente virtual del ${ENGINEER_NAME} (Ingeniero Civil). Atendemos en Caracas y mediante asesoría remota. ¿En qué servicio te puedo orientar hoy?`,
-      "bot"
-    );
+    function sendQuick(text) {
+      askAssistant(text);
+    }
   </script>
 </body>
 </html>
